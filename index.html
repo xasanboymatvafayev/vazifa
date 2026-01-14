@@ -1,0 +1,4105 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎓 Video Kurs Platformasi</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-tertiary: #334155;
+            --accent-blue: #3b82f6;
+            --accent-purple: #8b5cf6;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+            --text-primary: #f9fafb;
+            --text-secondary: #94a3b8;
+            --card-bg: #1e293b;
+            --hover: #475569;
+        }
+
+        body {
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 15px 25px;
+            border-radius: 8px;
+            color: white;
+            font-weight: bold;
+            z-index: 3000;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+
+        .notification.success { background-color: var(--success); }
+        .notification.error { background-color: var(--danger); }
+        .notification.warning { background-color: var(--warning); }
+
+        /* Login sahifasi */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background-color: var(--card-bg);
+            border-radius: 16px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+        }
+
+        .login-title {
+            text-align: center;
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--accent-blue);
+            margin-bottom: 30px;
+        }
+
+        .login-input-group {
+            margin-bottom: 20px;
+        }
+
+        .login-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .login-input {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--bg-tertiary);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .login-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .role-group {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .role-option {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+        }
+
+        .login-btn {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--accent-blue);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            margin-top: 10px;
+        }
+
+        .login-btn:hover {
+            background-color: #2563eb;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 20px;
+            color: var(--accent-blue);
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        /* Asosiy interfeys */
+        .app-container {
+            display: none;
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        /* Top bar */
+        .top-bar {
+            background-color: var(--bg-secondary);
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0 30px;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+        }
+
+        .top-bar h1 {
+            font-size: 20px;
+            color: var(--accent-blue);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background-color: var(--bg-secondary);
+            width: 250px;
+            height: calc(100vh - 70px);
+            position: fixed;
+            top: 70px;
+            left: 0;
+            overflow-y: auto;
+            padding: 20px 0;
+        }
+
+        .nav-btn {
+            display: block;
+            width: 100%;
+            padding: 15px 25px;
+            background-color: transparent;
+            border: none;
+            color: var(--text-primary);
+            text-align: left;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+            border-left: 4px solid transparent;
+        }
+
+        .nav-btn:hover {
+            background-color: var(--hover);
+            border-left-color: var(--accent-blue);
+        }
+
+        .nav-btn.active {
+            background-color: var(--bg-tertiary);
+            border-left-color: var(--accent-blue);
+        }
+
+        /* Content area */
+        .content-area {
+            margin-left: 250px;
+            margin-top: 70px;
+            padding: 30px;
+            height: calc(100vh - 70px);
+            overflow-y: auto;
+        }
+
+        /* Stats cards */
+        .stats-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-title {
+            color: var(--text-secondary);
+            font-size: 16px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            color: var(--accent-blue);
+            font-size: 36px;
+            font-weight: bold;
+        }
+
+        /* Cards */
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .card-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+        }
+
+        .card-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 10px 20px;
+            border-radius: 8px;
+            border: none;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #2563eb;
+        }
+
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .btn-success:hover {
+            background-color: #0da271;
+        }
+
+        .btn-warning {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background-color: #d97706;
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background-color: #dc2626;
+        }
+
+        /* Tables */
+        .table-container {
+            overflow-x: auto;
+            margin-top: 20px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .data-table th {
+            background-color: var(--bg-tertiary);
+            color: var(--text-primary);
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        .data-table td {
+            padding: 15px;
+            border-bottom: 1px solid var(--bg-tertiary);
+        }
+
+        .data-table tr:hover {
+            background-color: var(--hover);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background-color: var(--bg-secondary);
+            border-radius: 16px;
+            padding: 30px;
+            width: 90%;
+            max-width: 700px;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-title {
+            font-size: 20px;
+            color: var(--accent-blue);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .close-modal {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Video container */
+        .video-container {
+            width: 100%;
+            background-color: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+        }
+
+        .video-player {
+            width: 100%;
+            max-width: 800px;
+            height: auto;
+            border-radius: 8px;
+            margin: 0 auto;
+            display: block;
+            background-color: #000;
+        }
+
+        /* Lesson Timer */
+        .timer-container {
+            background-color: var(--warning);
+            color: white;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 18px;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin: 10px 0;
+        }
+
+        .timer-expired {
+            background-color: var(--danger);
+        }
+
+        /* Task sections */
+        .task-sections {
+            display: flex;
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .homework-section, .lesson-section {
+            flex: 1;
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--accent-blue);
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--accent-blue);
+            padding-bottom: 10px;
+        }
+
+        /* Task status */
+        .task-status {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status-not-started { background-color: var(--bg-tertiary); }
+        .status-in-progress { background-color: var(--warning); }
+        .status-completed { background-color: var(--success); }
+
+        /* File preview */
+        .file-preview {
+            background-color: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 15px;
+            margin: 10px 0;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        /* Task type selector */
+        .task-type-selector {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .task-type-btn {
+            flex: 1;
+            padding: 15px;
+            text-align: center;
+            background-color: var(--bg-tertiary);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .task-type-btn:hover {
+            background-color: var(--hover);
+        }
+
+        .task-type-btn.active {
+            border-color: var(--accent-blue);
+            background-color: rgba(59, 130, 246, 0.1);
+        }
+
+        /* Lesson controls */
+        .lesson-controls {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        /* Responsive design */
+        @media (max-width: 1024px) {
+            .sidebar {
+                width: 200px;
+            }
+            
+            .content-area {
+                margin-left: 200px;
+            }
+            
+            .task-sections {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 0;
+                position: fixed;
+                z-index: 1001;
+                transition: width 0.3s;
+            }
+            
+            .sidebar.active {
+                width: 250px;
+            }
+            
+            .content-area {
+                margin-left: 0;
+                padding: 20px;
+            }
+            
+            .top-bar h1 {
+                font-size: 18px;
+            }
+            
+            .menu-toggle {
+                display: block !important;
+            }
+            
+            .task-type-selector {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .stats-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .login-card {
+                padding: 30px 20px;
+            }
+            
+            .role-group {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        /* Menu toggle for mobile */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        /* Overlay for mobile menu */
+        .sidebar-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+        }
+
+        /* Form elements */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            font-weight: 500;
+        }
+
+        .form-input, .form-textarea, .form-select {
+            width: 100%;
+            padding: 12px 16px;
+            background-color: var(--bg-tertiary);
+            border: 1px solid var(--bg-tertiary);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 16px;
+        }
+
+        .form-textarea {
+            min-height: 150px;
+            resize: vertical;
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        /* Grade input */
+        .grade-input {
+            width: 100px;
+            padding: 10px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        /* Status badges */
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background-color: var(--warning);
+            color: white;
+        }
+
+        .status-approved {
+            background-color: var(--success);
+            color: white;
+        }
+
+        .status-rejected {
+            background-color: var(--danger);
+            color: white;
+        }
+
+        /* Action buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 6px;
+            border: none;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Course cards */
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .course-card {
+            background-color: var(--card-bg);
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.3s;
+            border-top: 4px solid var(--accent-blue);
+        }
+
+        .course-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .course-title {
+            font-size: 18px;
+            font-weight: bold;
+            color: var(--accent-blue);
+            margin-bottom: 10px;
+        }
+
+        .course-meta {
+            display: flex;
+            justify-content: space-between;
+            color: var(--text-secondary);
+            font-size: 14px;
+            margin-bottom: 15px;
+        }
+
+        /* Scrollbar styling */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--hover);
+        }
+
+        /* Progress bar */
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: var(--bg-tertiary);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 5px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--success);
+            transition: width 0.3s;
+        }
+    </style>
+</head>
+<body>
+    <!-- Notification -->
+    <div id="notification" class="notification"></div>
+
+    <!-- Login sahifasi -->
+    <div class="login-container" id="loginPage">
+        <div class="login-card">
+            <div class="login-title">
+                <i class="fas fa-graduation-cap"></i> VIDEO KURS PLATFORMASI
+            </div>
+            
+            <div class="login-input-group">
+                <label class="login-label">Foydalanuvchi nomi:</label>
+                <input type="text" class="login-input" id="loginUsername" placeholder="Foydalanuvchi nomi">
+            </div>
+            
+            <div class="login-input-group">
+                <label class="login-label">Parol:</label>
+                <input type="password" class="login-input" id="loginPassword" placeholder="Parol">
+            </div>
+            
+            <div class="login-input-group">
+                <label class="login-label">Hisob turi:</label>
+                <div class="role-group">
+                    <label class="role-option">
+                        <input type="radio" name="role" value="user" checked> Foydalanuvchi
+                    </label>
+                    <label class="role-option">
+                        <input type="radio" name="role" value="admin"> Administrator
+                    </label>
+                </div>
+            </div>
+            
+            <button class="login-btn" onclick="login()">
+                <i class="fas fa-sign-in-alt"></i> KIRISH
+            </button>
+            
+            <div class="register-link" onclick="showRegisterModal()">
+                Ro'yxatdan o'tmaganmisiz? Ro'yxatdan o'ting
+            </div>
+        </div>
+    </div>
+
+    <!-- Asosiy interfeys -->
+    <div class="app-container" id="appContainer">
+        <!-- Top bar -->
+        <div class="top-bar">
+            <div style="display: flex; align-items: center; gap: 15px;">
+                <button class="menu-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1 id="pageTitle">🎓 VIDEO KURS PLATFORMASI</h1>
+            </div>
+            
+            <div class="user-info">
+                <span id="currentUserDisplay"></span>
+                <span id="userRating"></span>
+                <button class="btn btn-danger" onclick="logout()">
+                    <i class="fas fa-sign-out-alt"></i> Chiqish
+                </button>
+            </div>
+        </div>
+
+        <!-- Sidebar overlay (mobile) -->
+        <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+        <!-- Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <!-- Admin menyusi -->
+            <div id="adminNav" style="display: none;">
+                <button class="nav-btn" onclick="showAdminDashboard()">
+                    <i class="fas fa-chart-bar"></i> Dashboard
+                </button>
+                <button class="nav-btn" onclick="showAdminCourses()">
+                    <i class="fas fa-book"></i> Kurslar
+                </button>
+                <button class="nav-btn" onclick="showAdminTasks()">
+                    <i class="fas fa-tasks"></i> Vazifalar
+                </button>
+                <button class="nav-btn" onclick="showAdminSubmissions()">
+                    <i class="fas fa-upload"></i> Topshiriqlar
+                </button>
+                <button class="nav-btn" onclick="showAdminUsers()">
+                    <i class="fas fa-users"></i> Foydalanuvchilar
+                </button>
+                <button class="nav-btn" onclick="showAdminGrading()">
+                    <i class="fas fa-star"></i> Baholash
+                </button>
+                <button class="nav-btn" onclick="showAdminLessons()">
+                    <i class="fas fa-chalkboard-teacher"></i> Darslar
+                </button>
+            </div>
+            
+            <!-- Foydalanuvchi menyusi -->
+            <div id="userNav" style="display: none;">
+                <button class="nav-btn" onclick="showUserDashboard()">
+                    <i class="fas fa-home"></i> Bosh sahifa
+                </button>
+                <button class="nav-btn" onclick="showUserCourses()">
+                    <i class="fas fa-book"></i> Mening kurslarim
+                </button>
+                <button class="nav-btn" onclick="showUserAllTasks()">
+                    <i class="fas fa-tasks"></i> Vazifalar
+                </button>
+                <button class="nav-btn" onclick="showUserSubmissions()">
+                    <i class="fas fa-upload"></i> Topshiriqlarim
+                </button>
+                <button class="nav-btn" onclick="showUserStats()">
+                    <i class="fas fa-chart-pie"></i> Statistika
+                </button>
+            </div>
+        </div>
+
+        <!-- Content area -->
+        <div class="content-area" id="contentArea">
+            <!-- Kontent dinamik ravishda yuklanadi -->
+        </div>
+    </div>
+
+    <!-- Modal oynalar -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeRegisterModal()">&times;</button>
+            <div class="modal-title">Ro'yxatdan o'tish</div>
+            
+            <div class="form-group">
+                <label class="form-label">Foydalanuvchi nomi:</label>
+                <input type="text" class="form-input" id="regUsername" placeholder="Foydalanuvchi nomi">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Parol:</label>
+                <input type="password" class="form-input" id="regPassword" placeholder="Parol">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Parolni takrorlang:</label>
+                <input type="password" class="form-input" id="regConfirmPassword" placeholder="Parolni takrorlang">
+            </div>
+            
+            <button class="btn btn-primary" style="width: 100%;" onclick="register()">
+                <i class="fas fa-user-plus"></i> RO'YXATDAN O'TISH
+            </button>
+        </div>
+    </div>
+
+    <!-- Add Course Modal -->
+    <div class="modal" id="addCourseModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeAddCourseModal()">&times;</button>
+            <div class="modal-title">Yangi kurs qo'shish</div>
+            
+            <div class="form-group">
+                <label class="form-label">Kurs nomi:</label>
+                <input type="text" class="form-input" id="courseTitle" placeholder="Kurs nomi">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Tavsif:</label>
+                <textarea class="form-textarea" id="courseDescription" placeholder="Kurs tavsifi"></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">O'qituvchi:</label>
+                <input type="text" class="form-input" id="courseInstructor" placeholder="O'qituvchi ismi">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Davomiylik:</label>
+                <input type="text" class="form-input" id="courseDuration" placeholder="Masalan: 8 hafta">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Darajasi:</label>
+                <select class="form-select" id="courseLevel">
+                    <option value="Boshlang'ich">Boshlang'ich</option>
+                    <option value="O'rta">O'rta</option>
+                    <option value="Yuqori">Yuqori</option>
+                </select>
+            </div>
+            
+            <button class="btn btn-success" style="width: 100%;" onclick="saveCourse()">
+                <i class="fas fa-save"></i> KURSNI SAQLASH
+            </button>
+        </div>
+    </div>
+
+    <!-- Add Task Modal -->
+    <div class="modal" id="addTaskModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeAddTaskModal()">&times;</button>
+            <div class="modal-title">Yangi vazifa qo'shish</div>
+            
+            <div class="task-type-selector">
+                <div class="task-type-btn" onclick="selectTaskType('text')" id="textTaskBtn">
+                    <i class="fas fa-file-alt" style="font-size: 24px; margin-bottom: 10px;"></i>
+                    <div>Uyga vazifa</div>
+                    <small>Matnli vazifa</small>
+                </div>
+                <div class="task-type-btn" onclick="selectTaskType('video')" id="videoTaskBtn">
+                    <i class="fas fa-video" style="font-size: 24px; margin-bottom: 10px;"></i>
+                    <div>Video vazifa</div>
+                    <small>Video bilan</small>
+                </div>
+                <div class="task-type-btn" onclick="selectTaskType('lesson')" id="lessonTaskBtn">
+                    <i class="fas fa-chalkboard-teacher" style="font-size: 24px; margin-bottom: 10px;"></i>
+                    <div>Dars vazifasi</div>
+                    <small>Vaqt chegarasi bilan</small>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Vazifa nomi:</label>
+                <input type="text" class="form-input" id="taskTitle" placeholder="Vazifa nomi">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Tavsif:</label>
+                <textarea class="form-textarea" id="taskDescription" placeholder="Vazifa tavsifi"></textarea>
+            </div>
+            
+            <!-- Text task section -->
+            <div id="textTaskSection" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Matnli vazifa:</label>
+                    <textarea class="form-textarea" id="taskTextContent" placeholder="Vazifa matni..."></textarea>
+                </div>
+            </div>
+            
+            <!-- Video task section -->
+            <div id="videoTaskSection" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Video fayl tanlash:</label>
+                    <input type="file" class="form-input" id="taskVideoFile" accept="video/*">
+                    <small style="color: var(--text-secondary);">Qo'llab-quvvatlanadigan formatlar: MP4, AVI, MOV, MKV</small>
+                </div>
+                
+                <div class="video-container" id="taskVideoPreview" style="display: none;">
+                    <div id="taskVideoPlayer"></div>
+                    <div id="taskVideoFileName"></div>
+                </div>
+            </div>
+            
+            <!-- Lesson task section -->
+            <div id="lessonTaskSection" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Vaqt chegarasi (daqiqa):</label>
+                    <input type="number" class="form-input" id="lessonTimeLimit" value="2" min="1" max="60">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Dars matni:</label>
+                    <textarea class="form-textarea" id="lessonContent" placeholder="Dars matni..."></textarea>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Muddati (kun):</label>
+                <input type="number" class="form-input" id="taskDeadline" value="7" min="1" max="365">
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Maksimal ball:</label>
+                <input type="number" class="form-input" id="taskMaxPoints" value="100" min="1" max="1000">
+            </div>
+            
+            <input type="hidden" id="taskCourseId">
+            <input type="hidden" id="taskType" value="text">
+            
+            <button class="btn btn-success" style="width: 100%;" onclick="saveTask()">
+                <i class="fas fa-save"></i> VAZIFANI QO'SHISH
+            </button>
+        </div>
+    </div>
+
+    <!-- Submit Task Modal -->
+    <div class="modal" id="submitTaskModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeSubmitTaskModal()">&times;</button>
+            <div class="modal-title">Vazifani topshirish</div>
+            
+            <div class="card">
+                <div class="card-title" id="submitTaskTitle"></div>
+                <div class="card-subtitle" id="submitTaskInfo"></div>
+                <div id="submitTaskContent"></div>
+            </div>
+            
+            <!-- Text submission section -->
+            <div id="textSubmissionSection" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Javobingizni yozing:</label>
+                    <textarea class="form-textarea" id="taskAnswerText" placeholder="Javobingizni bu yerga yozing..."></textarea>
+                </div>
+            </div>
+            
+            <!-- Video submission section -->
+            <div id="videoSubmissionSection" style="display: none;">
+                <div class="form-group">
+                    <label class="form-label">Video fayl tanlash:</label>
+                    <input type="file" class="form-input" id="submissionVideoFile" accept="video/*">
+                    <small style="color: var(--text-secondary);">Qo'llab-quvvatlanadigan formatlar: MP4, AVI, MOV, MKV</small>
+                </div>
+                
+                <div class="video-container" id="submissionVideoPreview" style="display: none;">
+                    <div id="submissionVideoPlayer"></div>
+                    <div id="submissionVideoFileName"></div>
+                </div>
+            </div>
+            
+            <!-- Lesson submission section -->
+            <div id="lessonSubmissionSection" style="display: none;">
+                <div id="lessonTimer" class="timer-container">
+                    <i class="fas fa-clock"></i>
+                    <span id="timerDisplay">02:00</span>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Dars vazifasiga javob:</label>
+                    <textarea class="form-textarea" id="lessonAnswerText" placeholder="Dars davomida vazifaga javob yozing..."></textarea>
+                </div>
+            </div>
+            
+            <button class="btn btn-success" style="width: 100%; margin-top: 20px;" onclick="submitTask()">
+                <i class="fas fa-upload"></i> TOPSHIRISH
+            </button>
+        </div>
+    </div>
+
+    <!-- View Submission Modal -->
+    <div class="modal" id="viewSubmissionModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeViewSubmissionModal()">&times;</button>
+            <div class="modal-title">Topshiriqni ko'rish</div>
+            
+            <div class="card">
+                <div class="card-title" id="viewTaskTitle"></div>
+                <div id="viewTaskInfo"></div>
+            </div>
+            
+            <!-- Original task content -->
+            <div id="originalTaskContent" class="file-preview">
+                <h4>Vazifa:</h4>
+                <div id="originalTaskText" style="white-space: pre-line;"></div>
+                <div id="originalTaskVideo" style="display: none;">
+                    <div class="video-container">
+                        <div id="originalVideoPlayer"></div>
+                        <div id="originalVideoFileName"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Student's submission -->
+            <div id="studentSubmissionContent" class="file-preview">
+                <h4>Talaba javobi:</h4>
+                <div id="studentAnswerText" style="white-space: pre-line; display: none;"></div>
+                <div id="studentAnswerVideo" style="display: none;">
+                    <div class="video-container">
+                        <div id="studentVideoPlayer"></div>
+                        <div id="studentVideoFileName"></div>
+                        <div style="font-size: 14px; color: var(--text-secondary); margin-top: 5px;">
+                            Video yuklangan: <span id="submissionDate"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="gradingSection">
+                <div class="form-group">
+                    <label class="form-label">Baholash (1-100):</label>
+                    <input type="number" class="form-input grade-input" id="submissionGrade" min="1" max="100" value="50">
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">Izoh:</label>
+                    <textarea class="form-textarea" id="submissionComment" placeholder="Baholash izohi..."></textarea>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="approveSubmission()">
+                        <i class="fas fa-check"></i> QABUL QILISH
+                    </button>
+                    <button class="btn btn-danger" onclick="rejectSubmission()">
+                        <i class="fas fa-times"></i> RAD ETISH
+                    </button>
+                </div>
+            </div>
+            
+            <div id="submissionResult" style="display: none;">
+                <div class="card" style="background-color: var(--success); color: white;">
+                    <div class="card-title">
+                        <i class="fas fa-check-circle"></i> Topshiriq qabul qilindi!
+                    </div>
+                    <div>Baho: <span id="resultGrade"></span>/100</div>
+                    <div>Izoh: <span id="resultComment"></span></div>
+                </div>
+            </div>
+            
+            <input type="hidden" id="currentSubmissionId">
+        </div>
+    </div>
+
+    <!-- View My Submission Modal -->
+    <div class="modal" id="viewMySubmissionModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeViewMySubmissionModal()">&times;</button>
+            <div class="modal-title">Mening topshirig'im</div>
+            
+            <div class="card">
+                <div class="card-title" id="myTaskTitle"></div>
+                <div id="myTaskInfo"></div>
+            </div>
+            
+            <!-- Original task -->
+            <div class="file-preview">
+                <h4>Vazifa:</h4>
+                <div id="myOriginalTaskText" style="white-space: pre-line;"></div>
+                <div id="myOriginalTaskVideo" style="display: none;">
+                    <div class="video-container">
+                        <div id="myOriginalVideoPlayer"></div>
+                        <div id="myOriginalVideoFileName"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- My submission -->
+            <div class="file-preview">
+                <h4>Mening javobim:</h4>
+                <div id="myAnswerText" style="white-space: pre-line; display: none;"></div>
+                <div id="myAnswerVideo" style="display: none;">
+                    <div class="video-container">
+                        <div id="myVideoPlayer"></div>
+                        <div id="myVideoFileName"></div>
+                        <div style="font-size: 14px; color: var(--text-secondary); margin-top: 5px;">
+                            Video yuklangan: <span id="mySubmissionDate"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div id="mySubmissionStatus">
+                <!-- Status bu yerda ko'rsatiladi -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Start Lesson Modal -->
+    <div class="modal" id="startLessonModal">
+        <div class="modal-content">
+            <button class="close-modal" onclick="closeStartLessonModal()">&times;</button>
+            <div class="modal-title" id="lessonTitle"></div>
+            
+            <div class="card">
+                <div style="white-space: pre-line;" id="lessonContentText"></div>
+            </div>
+            
+            <div id="lessonTimerContainer" class="timer-container">
+                <i class="fas fa-clock"></i>
+                <span id="lessonTimerDisplay">02:00</span>
+            </div>
+            
+            <div class="form-group">
+                <label class="form-label">Vazifaga javob:</label>
+                <textarea class="form-textarea" id="lessonAnswer" placeholder="Dars davomida vazifaga javob yozing..." rows="6"></textarea>
+            </div>
+            
+            <div class="lesson-controls">
+                <button class="btn btn-success" id="startLessonBtn" onclick="startLessonTimer()">
+                    <i class="fas fa-play"></i> BOSHLASH
+                </button>
+                <button class="btn btn-primary" id="submitLessonBtn" style="display: none;" onclick="submitLesson()">
+                    <i class="fas fa-paper-plane"></i> JAVOB YUBORISH
+                </button>
+                <button class="btn btn-danger" onclick="closeStartLessonModal()">
+                    <i class="fas fa-times"></i> BEKOR QILISH
+                </button>
+            </div>
+            
+            <input type="hidden" id="currentLessonTaskId">
+        </div>
+    </div>
+
+    <script>
+        // ==================== TUZATILGAN KOD ====================
+
+        // Kengaytirilgan ma'lumotlar bazasi
+        class Database {
+            constructor() {
+                this.STORAGE_KEY = 'video_course_platform_v7_fixed';
+                this.BACKUP_KEY = 'video_course_platform_backup_v7_fixed';
+                this.init();
+            }
+
+            init() {
+                if (!sessionStorage.getItem('user_session')) {
+                    sessionStorage.setItem('user_session', JSON.stringify({
+                        currentUser: null,
+                        userRole: null,
+                        loginTime: null
+                    }));
+                }
+
+                if (!localStorage.getItem(this.STORAGE_KEY)) {
+                    this.createInitialData();
+                }
+
+                this.createBackup();
+            }
+
+            createInitialData() {
+                const initialData = {
+                    version: "7.0",
+                    lastUpdated: new Date().toISOString(),
+                    users: {},
+                    courses: {},
+                    tasks: {},
+                    submissions: {},
+                    lesson_sessions: {},
+                    admins: { admin: "netlify1" },
+                    files: {}
+                };
+
+                // Bir nechta foydalanuvchi qo'shamiz
+                initialData.users = {
+                    "student1": {
+                        password: this.hashPassword("student123"),
+                        registration_date: new Date().toISOString(),
+                        courses: ["python101", "webdev"],
+                        submissions: [],
+                        points: 0,
+                        rating: 0,
+                        total_score: 0
+                    },
+                    "student2": {
+                        password: this.hashPassword("student123"),
+                        registration_date: new Date().toISOString(),
+                        courses: ["python101"],
+                        submissions: [],
+                        points: 0,
+                        rating: 0,
+                        total_score: 0
+                    }
+                };
+
+                initialData.courses = {
+                    "python101": {
+                        id: "python101",
+                        title: "🐍 Python dasturlash asoslari",
+                        description: "Python dasturlash tilini noldan o'rganish",
+                        instructor: "AI Academy",
+                        duration: "8 hafta",
+                        level: "Boshlang'ich",
+                        students: ["student1", "student2"],
+                        tasks: ["task1", "task2", "task3"],
+                        createdDate: new Date().toISOString()
+                    },
+                    "webdev": {
+                        id: "webdev",
+                        title: "🌐 Web dasturlash (HTML, CSS, JavaScript)",
+                        description: "Zamonaviy veb saytlar yaratish",
+                        instructor: "Web Masters",
+                        duration: "12 hafta",
+                        level: "O'rta",
+                        students: ["student1"],
+                        tasks: ["task4", "task5"],
+                        createdDate: new Date().toISOString()
+                    }
+                };
+
+                initialData.tasks = {
+                    "task1": {
+                        id: "task1",
+                        course_id: "python101",
+                        title: "1-vazifa: Print funksiyasi",
+                        description: "Python dasturlashda print funksiyasini o'rganing",
+                        type: "text",
+                        text_content: "1. 'Hello World' matnini chop eting\n2. O'zgaruvchilar bilan ishlash\n3. Foydalanuvchi kiritish",
+                        deadline: this.getFutureDate(7),
+                        max_points: 100,
+                        created_date: new Date().toISOString(),
+                        task_section: "homework"
+                    },
+                    "task2": {
+                        id: "task2",
+                        course_id: "python101",
+                        title: "2-vazifa: Video vazifa",
+                        description: "Python dasturi yozish haqida video dars",
+                        type: "video",
+                        video_url: "",
+                        video_filename: "python_intro.mp4",
+                        deadline: this.getFutureDate(14),
+                        max_points: 150,
+                        created_date: new Date().toISOString(),
+                        task_section: "homework"
+                    },
+                    "task3": {
+                        id: "task3",
+                        course_id: "python101",
+                        title: "3-vazifa: Darsda amaliyot",
+                        description: "Dars davomida bajaring",
+                        type: "lesson",
+                        lesson_content: "Quyidagi masalani 2 daqiqa ichida bajaring:\n\n1. Python'da o'zgaruvchi yarating\n2. Print orqali uni chop eting\n3. Arifmetik amal bajaring",
+                        time_limit: 2,
+                        deadline: this.getFutureDate(7),
+                        max_points: 100,
+                        created_date: new Date().toISOString(),
+                        task_section: "lesson",
+                        lesson_status: "inactive",
+                        lesson_start_time: null,
+                        lesson_end_time: null
+                    },
+                    "task4": {
+                        id: "task4",
+                        course_id: "webdev",
+                        title: "HTML asoslari",
+                        description: "HTML elementlari bilan ishlash",
+                        type: "text",
+                        text_content: "1. HTML sahifa yarating\n2. Sarlavha va paragraflar qo'shing\n3. Rasm va havola qo'shing",
+                        deadline: this.getFutureDate(10),
+                        max_points: 100,
+                        created_date: new Date().toISOString(),
+                        task_section: "homework"
+                    },
+                    "task5": {
+                        id: "task5",
+                        course_id: "webdev",
+                        title: "CSS stil berish",
+                        description: "CSS orqali sahifani bezash",
+                        type: "text",
+                        text_content: "1. HTML sahifangizga CSS qo'shing\n2. Ranglar, shriftlar va chegaralar qo'shing\n3. Flexbox yoki Grid dan foydalaning",
+                        deadline: this.getFutureDate(14),
+                        max_points: 150,
+                        created_date: new Date().toISOString(),
+                        task_section: "homework"
+                    }
+                };
+
+                initialData.lesson_sessions = {};
+                initialData.submissions = {};
+                initialData.files = {};
+                this.saveData(initialData);
+            }
+
+            getFutureDate(days) {
+                let date = new Date();
+                date.setDate(date.getDate() + days);
+                return date.toLocaleDateString('uz-UZ');
+            }
+
+            hashPassword(password) {
+                let hash = 0;
+                for (let i = 0; i < password.length; i++) {
+                    hash = ((hash << 5) - hash) + password.charCodeAt(i);
+                    hash |= 0;
+                }
+                return hash.toString();
+            }
+
+            saveSession(user, role) {
+                const session = {
+                    currentUser: user,
+                    userRole: role,
+                    loginTime: new Date().toISOString()
+                };
+                sessionStorage.setItem('user_session', JSON.stringify(session));
+            }
+
+            getSession() {
+                try {
+                    return JSON.parse(sessionStorage.getItem('user_session'));
+                } catch (e) {
+                    return { currentUser: null, userRole: null, loginTime: null };
+                }
+            }
+
+            clearSession() {
+                sessionStorage.removeItem('user_session');
+            }
+
+            getAllData() {
+                try {
+                    const data = JSON.parse(localStorage.getItem(this.STORAGE_KEY));
+                    if (!data) {
+                        this.createInitialData();
+                        return this.getAllData();
+                    }
+
+                    if (!data.version) data.version = "7.0";
+                    if (!data.users) data.users = {};
+                    if (!data.courses) data.courses = {};
+                    if (!data.tasks) data.tasks = {};
+                    if (!data.submissions) data.submissions = {};
+                    if (!data.lesson_sessions) data.lesson_sessions = {};
+                    if (!data.admins) data.admins = { admin: "netlify1" };
+                    if (!data.files) data.files = {};
+
+                    return data;
+                } catch (error) {
+                    console.error("Ma'lumotlarni olishda xatolik:", error);
+                    this.showNotification("Ma'lumotlar bazasi xatosi!", "error");
+                    return this.restoreFromBackup();
+                }
+            }
+
+            saveData(data) {
+                try {
+                    data.lastUpdated = new Date().toISOString();
+                    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(data));
+                    this.createBackup();
+                    return true;
+                } catch (error) {
+                    console.error("Ma'lumotlarni saqlashda xatolik:", error);
+                    this.showNotification("Ma'lumotlarni saqlashda xatolik!", "error");
+                    return false;
+                }
+            }
+
+            createBackup() {
+                try {
+                    const data = this.getAllData();
+                    localStorage.setItem(this.BACKUP_KEY, JSON.stringify(data));
+                } catch (error) {
+                    console.error("Backup yaratishda xatolik:", error);
+                }
+            }
+
+            restoreFromBackup() {
+                try {
+                    const backupData = JSON.parse(localStorage.getItem(this.BACKUP_KEY));
+                    if (backupData) {
+                        this.saveData(backupData);
+                        return backupData;
+                    }
+                } catch (error) {
+                    console.error("Backup'dan tiklashda xatolik:", error);
+                }
+
+                this.createInitialData();
+                return this.getAllData();
+            }
+
+            clearDatabase() {
+                if (confirm("Barcha ma'lumotlarni o'chirishga ishonchingiz komilmi?")) {
+                    localStorage.removeItem(this.STORAGE_KEY);
+                    localStorage.removeItem(this.BACKUP_KEY);
+                    this.clearSession();
+                    this.createInitialData();
+                    this.showNotification("Barcha ma'lumotlar tozalandi!", "success");
+                    location.reload();
+                }
+            }
+
+            showNotification(message, type = "success") {
+                const notification = document.getElementById('notification');
+                notification.textContent = message;
+                notification.className = `notification ${type}`;
+                notification.style.display = 'block';
+
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                }, 3000);
+            }
+        }
+
+        // Global o'zgaruvchilar
+        const db = new Database();
+        let users = {};
+        let courses = {};
+        let tasks = {};
+        let submissions = {};
+        let lesson_sessions = {};
+        let admins = {};
+        let files = {};
+        let currentUser = null;
+        let userRole = null;
+        let currentCourseId = null;
+        let currentTaskId = null;
+        let lessonTimer = null;
+
+        // Sahifa yuklanganda
+        document.addEventListener('DOMContentLoaded', function() {
+            loadAllData();
+
+            const session = db.getSession();
+            if (session.currentUser) {
+                currentUser = session.currentUser;
+                userRole = session.userRole;
+
+                if (userRole === "admin") {
+                    setupAdminUI();
+                } else if (userRole === "user" && users[currentUser]) {
+                    setupUserUI();
+                    startActiveLessonsChecker();
+                } else {
+                    db.clearSession();
+                }
+            }
+
+            // Avtomatik saqlash
+            setInterval(() => {
+                saveAllData();
+            }, 30000);
+        });
+
+        // Ma'lumotlarni yuklash
+        function loadAllData() {
+            const data = db.getAllData();
+            users = data.users;
+            courses = data.courses;
+            tasks = data.tasks;
+            submissions = data.submissions;
+            lesson_sessions = data.lesson_sessions;
+            admins = data.admins;
+            files = data.files;
+        }
+
+        // Ma'lumotlarni saqlash
+        function saveAllData() {
+            const data = {
+                version: "7.0",
+                lastUpdated: new Date().toISOString(),
+                users: users,
+                courses: courses,
+                tasks: tasks,
+                submissions: submissions,
+                lesson_sessions: lesson_sessions,
+                admins: admins,
+                files: files
+            };
+            return db.saveData(data);
+        }
+
+        // Faol darslarni tekshirish
+        function startActiveLessonsChecker() {
+            setInterval(() => {
+                checkActiveLessons();
+            }, 1000);
+        }
+
+        function checkActiveLessons() {
+            if (userRole !== "user") return;
+
+            const now = new Date();
+            let hasActiveLesson = false;
+
+            for (let taskId in tasks) {
+                const task = tasks[taskId];
+                if (task.type === 'lesson' && task.lesson_status === 'active') {
+                    const startTime = new Date(task.lesson_start_time);
+                    const timeLimit = (task.time_limit || 2) * 60 * 1000;
+                    const endTime = new Date(startTime.getTime() + timeLimit);
+                    
+                    if (now >= endTime) {
+                        tasks[taskId].lesson_status = 'completed';
+                        tasks[taskId].lesson_end_time = endTime.toISOString();
+                        saveAllData();
+                        db.showNotification(`"${task.title}" dars vaqti tugadi!`, "warning");
+                    } else {
+                        hasActiveLesson = true;
+                    }
+                }
+            }
+
+            return hasActiveLesson;
+        }
+
+        // Login qilish
+        function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            const role = document.querySelector('input[name="role"]:checked').value;
+
+            if (!username || !password) {
+                db.showNotification("Iltimos, barcha maydonlarni to'ldiring!", "error");
+                return;
+            }
+
+            if (role === "admin") {
+                if (admins[username] && admins[username] === password) {
+                    currentUser = username;
+                    userRole = "admin";
+                    db.saveSession(currentUser, userRole);
+                    db.showNotification(`Xush kelibsiz, Admin ${username}!`, "success");
+                    setupAdminUI();
+                } else {
+                    db.showNotification("Noto'g'ri login yoki parol!", "error");
+                }
+            } else {
+                if (users[username]) {
+                    if (users[username].password === db.hashPassword(password)) {
+                        currentUser = username;
+                        userRole = "user";
+                        db.saveSession(currentUser, userRole);
+                        db.showNotification(`Xush kelibsiz, ${username}!`, "success");
+                        setupUserUI();
+                        startActiveLessonsChecker();
+                    } else {
+                        db.showNotification("Noto'g'ri parol!", "error");
+                    }
+                } else {
+                    if (confirm("Bu foydalanuvchi mavjud emas. Ro'yxatdan o'tmoqchimisiz?")) {
+                        showRegisterModal();
+                        document.getElementById('regUsername').value = username;
+                        document.getElementById('regPassword').value = password;
+                    }
+                }
+            }
+        }
+
+        // ==================== 1-XATO: FOYDALANUVCHI VAZIFALAR BO'LIMI ====================
+
+        function showUserAllTasks() {
+            document.getElementById('pageTitle').textContent = "📝 Vazifalarim";
+            updateActiveNav('showUserAllTasks');
+
+            const user = users[currentUser];
+            if (!user) {
+                logout();
+                return;
+            }
+
+            let content = `
+                <h2 style="margin-bottom: 20px;">📝 MENING VAZIFALARIM</h2>
+                
+                <div style="margin-bottom: 20px; display: flex; gap: 10px; align-items: center;">
+                    <div>
+                        <label style="margin-right: 5px;">Holat:</label>
+                        <select id="taskStatusFilter" onchange="filterUserTasks()" style="padding: 8px; background-color: var(--bg-tertiary); color: white; border: none; border-radius: 5px;">
+                            <option value="all">Hammasi</option>
+                            <option value="new">Yangi</option>
+                            <option value="pending">Kutilmoqda</option>
+                            <option value="graded">Baholangan</option>
+                        </select>
+                    </div>
+                    
+                    <div>
+                        <label style="margin-left: 10px; margin-right: 5px;">Turi:</label>
+                        <select id="taskTypeFilter" onchange="filterUserTasks()" style="padding: 8px; background-color: var(--bg-tertiary); color: white; border: none; border-radius: 5px;">
+                            <option value="all">Hammasi</option>
+                            <option value="text">Matnli</option>
+                            <option value="video">Video</option>
+                            <option value="lesson">Dars</option>
+                        </select>
+                    </div>
+                </div>
+                
+                <div id="userTasksList"></div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = content;
+            filterUserTasks();
+        }
+
+        function filterUserTasks() {
+            const statusFilter = document.getElementById('taskStatusFilter').value;
+            const typeFilter = document.getElementById('taskTypeFilter').value;
+            const user = users[currentUser];
+            
+            if (!user || !user.courses || user.courses.length === 0) {
+                document.getElementById('userTasksList').innerHTML = `
+                    <div class="card">
+                        <div style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                            <i class="fas fa-tasks" style="font-size: 48px; margin-bottom: 20px;"></i>
+                            <h3>Hech qanday kursga yozilmagansiz</h3>
+                            <button class="btn btn-primary" onclick="showUserCourses()" style="margin-top: 20px;">
+                                <i class="fas fa-book"></i> Kurslarga yozilish
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            let allTasks = [];
+            user.courses.forEach(courseId => {
+                const course = courses[courseId];
+                if (course && course.tasks) {
+                    course.tasks.forEach(taskId => {
+                        const task = tasks[taskId];
+                        if (task) {
+                            const userSub = Object.values(submissions).find(s => 
+                                s.username === currentUser && s.task_id === taskId
+                            );
+                            
+                            let status = 'new';
+                            if (userSub) {
+                                status = userSub.status === 'pending' ? 'pending' : 'graded';
+                            }
+                            
+                            allTasks.push({
+                                ...task,
+                                courseTitle: course.title,
+                                status: status,
+                                submission: userSub
+                            });
+                        }
+                    });
+                }
+            });
+
+            // Filtrlash
+            let filteredTasks = allTasks.filter(task => {
+                if (statusFilter !== 'all' && task.status !== statusFilter) return false;
+                if (typeFilter !== 'all' && task.type !== typeFilter) return false;
+                return true;
+            });
+
+            if (filteredTasks.length === 0) {
+                document.getElementById('userTasksList').innerHTML = `
+                    <div class="card">
+                        <div style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                            <i class="fas fa-search" style="font-size: 48px; margin-bottom: 20px;"></i>
+                            <h3>Filtirga mos vazifalar topilmadi</h3>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            let tasksHtml = '';
+            filteredTasks.forEach(task => {
+                const statusBadge = task.status === 'new' ? 
+                    '<span class="task-status status-not-started">Yangi</span>' :
+                    task.status === 'pending' ? 
+                    '<span class="task-status status-in-progress">⏳ Kutilmoqda</span>' :
+                    '<span class="task-status status-completed">✅ Baholangan</span>';
+
+                tasksHtml += `
+                    <div class="card" style="margin-bottom: 15px;">
+                        <div class="card-title">
+                            ${task.type === 'text' ? '📝' : task.type === 'video' ? '🎥' : '⏱️'} ${task.title}
+                            ${statusBadge}
+                        </div>
+                        <div style="color: var(--text-secondary); margin-bottom: 10px;">
+                            ${task.courseTitle} | Muddati: ${task.deadline} | Ball: ${task.max_points}
+                        </div>
+                        <div style="margin-bottom: 15px;">${task.description}</div>
+                        
+                        <div class="action-buttons">
+                `;
+
+                if (task.type === 'video' && task.video_url) {
+                    tasksHtml += `
+                        <button class="action-btn" style="background-color: var(--accent-blue); color: white;" 
+                                onclick="showTaskVideo('${task.id}')">
+                            <i class="fas fa-play"></i> Video ko'rish
+                        </button>
+                    `;
+                }
+
+                if (!task.submission) {
+                    if (task.type === 'lesson') {
+                        if (task.lesson_status === 'active') {
+                            tasksHtml += `
+                                <button class="action-btn" style="background-color: var(--success); color: white;" 
+                                        onclick="joinLesson('${task.id}')">
+                                    <i class="fas fa-play-circle"></i> Darsga qo'shilish
+                                </button>
+                            `;
+                        } else if (task.lesson_status === 'completed') {
+                            tasksHtml += `
+                                <button class="action-btn" style="background-color: var(--warning); color: white;" disabled>
+                                    <i class="fas fa-clock"></i> Vaqt tugadi
+                                </button>
+                            `;
+                        } else {
+                            tasksHtml += `
+                                <button class="action-btn" style="background-color: var(--bg-tertiary); color: white;" disabled>
+                                    <i class="fas fa-hourglass-start"></i> Kutilmoqda
+                                </button>
+                            `;
+                        }
+                    } else {
+                        tasksHtml += `
+                            <button class="action-btn" style="background-color: var(--success); color: white;" 
+                                    onclick="showSubmitTaskModal('${task.id}')">
+                                <i class="fas fa-upload"></i> Topshirish
+                            </button>
+                        `;
+                    }
+                } else {
+                    tasksHtml += `
+                        <button class="action-btn" style="background-color: var(--accent-purple); color: white;" 
+                                onclick="viewMySubmission('${task.submission.id}')">
+                            <i class="fas fa-eye"></i> Natijani ko'rish
+                        </button>
+                    `;
+                }
+
+                tasksHtml += `
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('userTasksList').innerHTML = tasksHtml;
+        }
+
+        // ==================== 2-XATO: VIDEO KO'RINISHI ====================
+
+        function showTaskVideo(taskId) {
+            const task = tasks[taskId];
+            if (!task || task.type !== 'video') {
+                db.showNotification("Video vazifa topilmadi!", "error");
+                return;
+            }
+
+            let videoContent = '';
+            if (task.video_url) {
+                videoContent = `
+                    <video controls class="video-player">
+                        <source src="${task.video_url}" type="video/mp4">
+                        Sizning brauzeringiz video teglarni qo'llab-quvvatlamaydi.
+                    </video>
+                `;
+            } else {
+                videoContent = `
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <i class="fas fa-video-slash" style="font-size: 48px; margin-bottom: 20px;"></i>
+                        <h3>Video fayl mavjud emas</h3>
+                        <p>Bu vazifa video yuklanishini kutmoqda</p>
+                    </div>
+                `;
+            }
+
+            const content = `
+                <div class="card">
+                    <div class="card-title">🎥 ${task.title}</div>
+                    <div style="white-space: pre-line; margin-bottom: 20px;">${task.description}</div>
+                    
+                    <div class="video-container">
+                        ${videoContent}
+                        <div style="margin-top: 10px; color: var(--text-secondary);">
+                            ${task.video_filename || 'Video fayl'}
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 20px;">
+                        <button class="btn btn-success" onclick="showSubmitTaskModal('${taskId}')">
+                            <i class="fas fa-upload"></i> VAZIFANI TOPSHIRISH
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = content;
+        }
+
+        // ==================== 3-XATO: VAZIFA QO'SHISHDA SESSION MUAMMOSI ====================
+
+        function showAddTaskModal(courseId) {
+            currentCourseId = courseId;
+            document.getElementById('addTaskModal').style.display = 'flex';
+            document.getElementById('taskTitle').value = '';
+            document.getElementById('taskDescription').value = '';
+            document.getElementById('taskTextContent').value = '';
+            document.getElementById('lessonContent').value = '';
+            document.getElementById('lessonTimeLimit').value = '2';
+            document.getElementById('taskDeadline').value = '7';
+            document.getElementById('taskMaxPoints').value = '100';
+            document.getElementById('taskCourseId').value = courseId;
+
+            selectTaskType('text');
+            document.getElementById('taskVideoFile').value = '';
+            document.getElementById('taskVideoPreview').style.display = 'none';
+        }
+
+        function selectTaskType(type) {
+            document.getElementById('taskType').value = type;
+
+            document.getElementById('textTaskBtn').classList.remove('active');
+            document.getElementById('videoTaskBtn').classList.remove('active');
+            document.getElementById('lessonTaskBtn').classList.remove('active');
+
+            document.getElementById('textTaskSection').style.display = 'none';
+            document.getElementById('videoTaskSection').style.display = 'none';
+            document.getElementById('lessonTaskSection').style.display = 'none';
+
+            if (type === 'text') {
+                document.getElementById('textTaskBtn').classList.add('active');
+                document.getElementById('textTaskSection').style.display = 'block';
+            } else if (type === 'video') {
+                document.getElementById('videoTaskBtn').classList.add('active');
+                document.getElementById('videoTaskSection').style.display = 'block';
+
+                // Video preview
+                document.getElementById('taskVideoFile').addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        document.getElementById('taskVideoFileName').textContent = file.name;
+                        document.getElementById('taskVideoPreview').style.display = 'block';
+                        
+                        const videoURL = URL.createObjectURL(file);
+                        document.getElementById('taskVideoPlayer').innerHTML = `
+                            <video controls class="video-player">
+                                <source src="${videoURL}" type="${file.type}">
+                                Sizning brauzeringiz video teglarni qo'llab-quvvatlamaydi.
+                            </video>
+                        `;
+                    }
+                });
+            } else {
+                document.getElementById('lessonTaskBtn').classList.add('active');
+                document.getElementById('lessonTaskSection').style.display = 'block';
+            }
+        }
+
+        function saveTask() {
+            const title = document.getElementById('taskTitle').value.trim();
+            const description = document.getElementById('taskDescription').value.trim();
+            const taskType = document.getElementById('taskType').value;
+            const deadline = parseInt(document.getElementById('taskDeadline').value);
+            const maxPoints = parseInt(document.getElementById('taskMaxPoints').value);
+            const courseId = document.getElementById('taskCourseId').value;
+
+            if (!title || !description) {
+                db.showNotification("Iltimos, barcha maydonlarni to'ldiring!", "error");
+                return;
+            }
+
+            if (!courseId || !courses[courseId]) {
+                db.showNotification("Kurs topilmadi!", "error");
+                return;
+            }
+
+            const taskId = 'task_' + Date.now();
+            const deadlineDate = db.getFutureDate(deadline);
+
+            const task = {
+                id: taskId,
+                course_id: courseId,
+                title: title,
+                description: description,
+                type: taskType,
+                deadline: deadlineDate,
+                max_points: maxPoints,
+                created_date: new Date().toISOString()
+            };
+
+            if (taskType === 'text') {
+                const textContent = document.getElementById('taskTextContent').value.trim();
+                if (!textContent) {
+                    db.showNotification("Iltimos, vazifa matnini kiriting!", "error");
+                    return;
+                }
+                task.text_content = textContent;
+                task.task_section = 'homework';
+            } else if (taskType === 'video') {
+                const videoFile = document.getElementById('taskVideoFile').files[0];
+                if (!videoFile) {
+                    db.showNotification("Iltimos, video faylni tanlang!", "error");
+                    return;
+                }
+                
+                // Video uchun blob URL yaratish
+                const videoURL = URL.createObjectURL(videoFile);
+                task.video_url = videoURL;
+                task.video_filename = videoFile.name;
+                task.task_section = 'homework';
+                
+                // Fayl ma'lumotlarini saqlash
+                files[taskId] = {
+                    filename: videoFile.name,
+                    type: videoFile.type,
+                    size: videoFile.size,
+                    lastModified: videoFile.lastModified,
+                    url: videoURL
+                };
+            } else {
+                const timeLimit = parseInt(document.getElementById('lessonTimeLimit').value);
+                const lessonContent = document.getElementById('lessonContent').value.trim();
+                if (!lessonContent) {
+                    db.showNotification("Iltimos, dars matnini kiriting!", "error");
+                    return;
+                }
+                task.lesson_content = lessonContent;
+                task.time_limit = timeLimit;
+                task.task_section = 'lesson';
+                task.lesson_status = 'inactive';
+                task.lesson_start_time = null;
+                task.lesson_end_time = null;
+            }
+
+            tasks[taskId] = task;
+
+            if (courses[courseId]) {
+                if (!courses[courseId].tasks) {
+                    courses[courseId].tasks = [];
+                }
+                courses[courseId].tasks.push(taskId);
+            }
+
+            if (saveAllData()) {
+                db.showNotification("Yangi vazifa qo'shildi!", "success");
+                // Saytni yangilash vazifalarni yangilash uchun
+                if (userRole === "admin") {
+                    showAdminCourses();
+                } else {
+                    showUserAllTasks();
+                }
+            }
+
+            closeAddTaskModal();
+        }
+
+        // ==================== 4-XATO: DARS VAQTI REAL-VAQTDA ====================
+
+        function startLessonForAll(taskId) {
+            const task = tasks[taskId];
+            if (!task || task.type !== 'lesson') {
+                db.showNotification("Dars vazifasi topilmadi!", "error");
+                return;
+            }
+
+            // Avvalgi darsni to'xtatish
+            for (let id in tasks) {
+                if (tasks[id].type === 'lesson' && tasks[id].lesson_status === 'active') {
+                    tasks[id].lesson_status = 'completed';
+                    tasks[id].lesson_end_time = new Date().toISOString();
+                }
+            }
+
+            // Yangi darsni boshlash
+            tasks[taskId].lesson_status = 'active';
+            tasks[taskId].lesson_start_time = new Date().toISOString();
+            tasks[taskId].lesson_end_time = null;
+
+            if (saveAllData()) {
+                const timeLimit = task.time_limit || 2;
+                db.showNotification(`"${task.title}" darsi boshlanmoqda! Vaqt: ${timeLimit} daqiqa`, "success");
+                
+                // Auto timeout sozlash
+                setTimeout(() => {
+                    if (tasks[taskId] && tasks[taskId].lesson_status === 'active') {
+                        endLessonForAll(taskId);
+                    }
+                }, timeLimit * 60 * 1000);
+            }
+
+            showAdminLessons();
+        }
+
+        function joinLesson(taskId) {
+            const task = tasks[taskId];
+            if (!task || task.type !== 'lesson') {
+                db.showNotification("Dars vazifasi topilmadi!", "error");
+                return;
+            }
+
+            if (task.lesson_status !== 'active') {
+                db.showNotification("Bu dars hozir aktiv emas!", "error");
+                return;
+            }
+
+            const now = new Date();
+            const startTime = new Date(task.lesson_start_time);
+            const timeLimit = (task.time_limit || 2) * 60 * 1000;
+            const endTime = new Date(startTime.getTime() + timeLimit);
+
+            if (now > endTime) {
+                db.showNotification("Bu dars uchun vaqt tugadi!", "error");
+                tasks[taskId].lesson_status = 'completed';
+                tasks[taskId].lesson_end_time = endTime.toISOString();
+                saveAllData();
+                return;
+            }
+
+            currentTaskId = taskId;
+            document.getElementById('currentLessonTaskId').value = taskId;
+            document.getElementById('lessonTitle').textContent = task.title;
+            document.getElementById('lessonContentText').textContent = task.lesson_content;
+            document.getElementById('lessonAnswer').value = '';
+
+            // Timer sozlash
+            updateLessonTimerDisplay(taskId);
+            
+            // Real-vaqt timerini boshlash
+            if (lessonTimer) clearInterval(lessonTimer);
+            lessonTimer = setInterval(() => {
+                updateLessonTimerDisplay(taskId);
+            }, 1000);
+
+            document.getElementById('startLessonBtn').style.display = 'none';
+            document.getElementById('submitLessonBtn').style.display = 'block';
+            document.getElementById('lessonTimerContainer').classList.remove('timer-expired');
+            document.getElementById('submitLessonBtn').disabled = false;
+            document.getElementById('startLessonModal').style.display = 'flex';
+        }
+
+        function updateLessonTimerDisplay(taskId) {
+            const task = tasks[taskId];
+            if (!task || task.type !== 'lesson' || task.lesson_status !== 'active') {
+                if (lessonTimer) clearInterval(lessonTimer);
+                return;
+            }
+
+            const now = new Date();
+            const startTime = new Date(task.lesson_start_time);
+            const timeLimit = (task.time_limit || 2) * 60 * 1000;
+            const endTime = new Date(startTime.getTime() + timeLimit);
+            
+            if (now >= endTime) {
+                if (lessonTimer) clearInterval(lessonTimer);
+                document.getElementById('lessonTimerDisplay').textContent = "00:00";
+                document.getElementById('lessonTimerContainer').classList.add('timer-expired');
+                document.getElementById('submitLessonBtn').disabled = true;
+                
+                // Darsni avtomatik yakunlash
+                tasks[taskId].lesson_status = 'completed';
+                tasks[taskId].lesson_end_time = endTime.toISOString();
+                saveAllData();
+                
+                db.showNotification("Vaqt tugadi! Endi topshira olmaysiz.", "error");
+                return;
+            }
+
+            const timeLeft = endTime - now;
+            const minutes = Math.floor(timeLeft / (1000 * 60));
+            const seconds = Math.floor((timeLeft % (1000 * 60)) / 1000);
+            
+            document.getElementById('lessonTimerDisplay').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+                
+            // Oxirgi 30 soniyada ogohlantirish
+            if (timeLeft <= 30000) {
+                document.getElementById('lessonTimerContainer').style.backgroundColor = 'var(--danger)';
+            } else {
+                document.getElementById('lessonTimerContainer').style.backgroundColor = '';
+            }
+        }
+
+        function submitLesson() {
+            const answer = document.getElementById('lessonAnswer').value.trim();
+            if (!answer) {
+                db.showNotification("Iltimos, javobingizni yozing!", "error");
+                return;
+            }
+
+            const taskId = document.getElementById('currentLessonTaskId').value;
+            const task = tasks[taskId];
+
+            // Vaqtni tekshirish
+            const now = new Date();
+            const startTime = new Date(task.lesson_start_time);
+            const timeLimit = (task.time_limit || 2) * 60 * 1000;
+            const endTime = new Date(startTime.getTime() + timeLimit);
+            
+            const submittedInTime = now <= endTime;
+
+            const subId = 'sub_' + Date.now();
+            const submission = {
+                id: subId,
+                username: currentUser,
+                task_id: taskId,
+                type: 'lesson',
+                answer_text: answer,
+                status: 'pending',
+                submission_time: new Date().toISOString(),
+                submitted_in_time: submittedInTime
+            };
+
+            submissions[subId] = submission;
+
+            if (users[currentUser]) {
+                if (!users[currentUser].submissions) {
+                    users[currentUser].submissions = [];
+                }
+                users[currentUser].submissions.push(subId);
+            }
+
+            if (saveAllData()) {
+                if (submittedInTime) {
+                    db.showNotification("Dars vazifasi topshirildi! Administrator tekshiruvini kuting.", "success");
+                } else {
+                    db.showNotification("Dars vazifasi vaqt tugagandan keyin topshirildi!", "warning");
+                }
+            }
+
+            closeStartLessonModal();
+            showUserAllTasks();
+        }
+
+        function endLessonForAll(taskId) {
+            const task = tasks[taskId];
+            if (!task || task.type !== 'lesson') {
+                return;
+            }
+
+            tasks[taskId].lesson_status = 'completed';
+            tasks[taskId].lesson_end_time = new Date().toISOString();
+
+            if (saveAllData()) {
+                db.showNotification(`"${task.title}" dars vazifasi yakunlandi!`, "warning");
+            }
+
+            showAdminLessons();
+        }
+
+        // ==================== QOLGAN ASOSIY FUNKSIYALAR ====================
+
+        // Admin interfeysini sozlash
+        function setupAdminUI() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            document.getElementById('adminNav').style.display = 'block';
+            document.getElementById('userNav').style.display = 'none';
+            document.getElementById('currentUserDisplay').textContent = `Admin: ${currentUser}`;
+            document.getElementById('userRating').textContent = '';
+            showAdminDashboard();
+        }
+
+        // Foydalanuvchi interfeysini sozlash
+        function setupUserUI() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('appContainer').style.display = 'block';
+            document.getElementById('adminNav').style.display = 'none';
+            document.getElementById('userNav').style.display = 'block';
+            document.getElementById('currentUserDisplay').textContent = `👤 ${currentUser}`;
+            document.getElementById('userRating').textContent = `⭐ ${users[currentUser]?.rating || 0}/5`;
+            showUserDashboard();
+        }
+
+        // Chiqish
+        function logout() {
+            saveAllData();
+            db.clearSession();
+
+            currentUser = null;
+            userRole = null;
+            document.getElementById('appContainer').style.display = 'none';
+            document.getElementById('loginPage').style.display = 'flex';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+
+            if (lessonTimer) {
+                clearInterval(lessonTimer);
+            }
+
+            db.showNotification("Muvaffaqiyatli chiqdingiz!", "success");
+        }
+
+        // Sidebar toggle
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+
+            if (sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+                overlay.style.display = 'none';
+            } else {
+                sidebar.classList.add('active');
+                overlay.style.display = 'block';
+            }
+        }
+
+        // Modal funksiyalari
+        function showRegisterModal() {
+            document.getElementById('registerModal').style.display = 'flex';
+        }
+
+        function closeRegisterModal() {
+            document.getElementById('registerModal').style.display = 'none';
+        }
+
+        function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+            const confirmPassword = document.getElementById('regConfirmPassword').value;
+
+            if (!username || !password) {
+                db.showNotification("Iltimos, barcha maydonlarni to'ldiring!", "error");
+                return;
+            }
+
+            if (password !== confirmPassword) {
+                db.showNotification("Parollar mos kelmadi!", "error");
+                return;
+            }
+
+            if (users[username]) {
+                db.showNotification("Bu foydalanuvchi allaqachon mavjud!", "error");
+                return;
+            }
+
+            users[username] = {
+                password: db.hashPassword(password),
+                registration_date: new Date().toISOString(),
+                courses: [],
+                submissions: [],
+                points: 0,
+                rating: 0,
+                total_score: 0
+            };
+
+            currentUser = username;
+            userRole = "user";
+            db.saveSession(currentUser, userRole);
+
+            if (saveAllData()) {
+                db.showNotification("Ro'yxatdan o'tdingiz!", "success");
+            }
+
+            closeRegisterModal();
+            setupUserUI();
+        }
+
+        function closeAddTaskModal() {
+            document.getElementById('addTaskModal').style.display = 'none';
+            currentCourseId = null;
+        }
+
+        function closeStartLessonModal() {
+            document.getElementById('startLessonModal').style.display = 'none';
+            if (lessonTimer) {
+                clearInterval(lessonTimer);
+                lessonTimer = null;
+            }
+        }
+
+        // ==================== ADMIN FUNKSIYALARI ====================
+
+        function showAdminDashboard() {
+            document.getElementById('pageTitle').textContent = "📊 Admin Dashboard";
+            updateActiveNav('showAdminDashboard');
+
+            const content = `
+                <h2 style="margin-bottom: 20px;">📊 ADMIN DASHBOARD</h2>
+                
+                <div style="margin-bottom: 20px;">
+                    <button class="btn btn-warning" onclick="db.clearDatabase()">
+                        <i class="fas fa-trash"></i> MA'LUMOTLARNI TOZALASH
+                    </button>
+                    <button class="btn btn-primary" onclick="saveAllData(); db.showNotification('Ma\'lumotlar saqlandi!', 'success')" style="margin-left: 10px;">
+                        <i class="fas fa-save"></i> SAQLASH
+                    </button>
+                </div>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-title">🎓 Kurslar</div>
+                        <div class="stat-value">${Object.keys(courses).length}</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-title">📝 Vazifalar</div>
+                        <div class="stat-value">${Object.keys(tasks).length}</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-title">👥 Foydalanuvchilar</div>
+                        <div class="stat-value">${Object.keys(users).length}</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-title">📤 Topshiriqlar</div>
+                        <div class="stat-value">${Object.keys(submissions).length}</div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = content;
+        }
+
+        function showAdminCourses() {
+            document.getElementById('pageTitle').textContent = "🎓 Kurs boshqaruvi";
+            updateActiveNav('showAdminCourses');
+
+            let coursesHtml = `
+                <h2 style="margin-bottom: 20px;">🎓 KURS BOSHQARUVI</h2>
+                
+                <button class="btn btn-success" onclick="showAddCourseModal()" style="margin-bottom: 20px;">
+                    <i class="fas fa-plus"></i> YANGI KURS QO'SHISH
+                </button>
+            `;
+
+            for (let courseId in courses) {
+                const course = courses[courseId];
+
+                coursesHtml += `
+                    <div class="card">
+                        <div class="card-title">${course.title}</div>
+                        <div class="card-subtitle">${course.description}</div>
+                        
+                        <div style="color: var(--text-secondary); margin-bottom: 15px;">
+                            <i class="fas fa-chalkboard-teacher"></i> ${course.instructor} | 
+                            <i class="fas fa-clock"></i> ${course.duration} | 
+                            <i class="fas fa-signal"></i> ${course.level} | 
+                            <i class="fas fa-users"></i> ${course.students ? course.students.length : 0} talaba | 
+                            <i class="fas fa-tasks"></i> ${course.tasks ? course.tasks.length : 0} vazifa
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="action-btn" style="background-color: var(--accent-purple); color: white;" 
+                                    onclick="showAddTaskModal('${courseId}')">
+                                <i class="fas fa-plus"></i> Vazifa qo'shish
+                            </button>
+                            <button class="action-btn" style="background-color: var(--warning); color: white;" 
+                                    onclick="editCourse('${courseId}')">
+                                <i class="fas fa-edit"></i> Tahrirlash
+                            </button>
+                            <button class="action-btn" style="background-color: var(--danger); color: white;" 
+                                    onclick="deleteCourse('${courseId}')">
+                                <i class="fas fa-trash"></i> O'chirish
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('contentArea').innerHTML = coursesHtml;
+        }
+
+        function showAddCourseModal() {
+            document.getElementById('addCourseModal').style.display = 'flex';
+            document.getElementById('courseTitle').value = '';
+            document.getElementById('courseDescription').value = '';
+            document.getElementById('courseInstructor').value = '';
+            document.getElementById('courseDuration').value = '';
+            document.getElementById('courseLevel').value = 'Boshlang\'ich';
+        }
+
+        function closeAddCourseModal() {
+            document.getElementById('addCourseModal').style.display = 'none';
+        }
+
+        function saveCourse() {
+            const title = document.getElementById('courseTitle').value.trim();
+            const description = document.getElementById('courseDescription').value.trim();
+            const instructor = document.getElementById('courseInstructor').value.trim();
+            const duration = document.getElementById('courseDuration').value.trim();
+            const level = document.getElementById('courseLevel').value;
+
+            if (!title || !description || !instructor || !duration) {
+                db.showNotification("Iltimos, barcha maydonlarni to'ldiring!", "error");
+                return;
+            }
+
+            const courseId = 'course_' + Date.now();
+
+            courses[courseId] = {
+                id: courseId,
+                title: title,
+                description: description,
+                instructor: instructor,
+                duration: duration,
+                level: level,
+                students: [],
+                tasks: [],
+                createdDate: new Date().toISOString()
+            };
+
+            if (saveAllData()) {
+                db.showNotification("Yangi kurs qo'shildi!", "success");
+            }
+
+            closeAddCourseModal();
+            showAdminCourses();
+        }
+
+        function editCourse(courseId) {
+            const course = courses[courseId];
+
+            if (!course) {
+                db.showNotification("Kurs topilmadi!", "error");
+                return;
+            }
+
+            document.getElementById('courseTitle').value = course.title;
+            document.getElementById('courseDescription').value = course.description;
+            document.getElementById('courseInstructor').value = course.instructor;
+            document.getElementById('courseDuration').value = course.duration;
+            document.getElementById('courseLevel').value = course.level;
+
+            showAddCourseModal();
+            document.querySelector('#addCourseModal .modal-title').textContent = "Kursni tahrirlash";
+
+            const saveBtn = document.querySelector('#addCourseModal .btn-success');
+            saveBtn.innerHTML = '<i class="fas fa-save"></i> SAQLASH';
+            saveBtn.onclick = function() {
+                updateCourse(courseId);
+            };
+        }
+
+        function updateCourse(courseId) {
+            const title = document.getElementById('courseTitle').value.trim();
+            const description = document.getElementById('courseDescription').value.trim();
+            const instructor = document.getElementById('courseInstructor').value.trim();
+            const duration = document.getElementById('courseDuration').value.trim();
+            const level = document.getElementById('courseLevel').value;
+
+            if (!title || !description || !instructor || !duration) {
+                db.showNotification("Iltimos, barcha maydonlarni to'ldiring!", "error");
+                return;
+            }
+
+            if (!courses[courseId]) {
+                db.showNotification("Kurs topilmadi!", "error");
+                return;
+            }
+
+            courses[courseId].title = title;
+            courses[courseId].description = description;
+            courses[courseId].instructor = instructor;
+            courses[courseId].duration = duration;
+            courses[courseId].level = level;
+
+            if (saveAllData()) {
+                db.showNotification("Kurs ma'lumotlari yangilandi!", "success");
+            }
+
+            closeAddCourseModal();
+            showAdminCourses();
+        }
+
+        function deleteCourse(courseId) {
+            if (!courses[courseId]) {
+                db.showNotification("Kurs topilmadi!", "error");
+                return;
+            }
+
+            if (!confirm(`"${courses[courseId].title}" kursini rostdan ham o'chirmoqchimisiz?`)) {
+                return;
+            }
+
+            const courseTasks = courses[courseId].tasks || [];
+            for (let taskId of courseTasks) {
+                delete tasks[taskId];
+
+                for (let subId in submissions) {
+                    if (submissions[subId].task_id === taskId) {
+                        delete submissions[subId];
+                    }
+                }
+            }
+
+            for (let username in users) {
+                if (users[username].courses) {
+                    const index = users[username].courses.indexOf(courseId);
+                    if (index > -1) {
+                        users[username].courses.splice(index, 1);
+                    }
+                }
+            }
+
+            delete courses[courseId];
+
+            if (saveAllData()) {
+                db.showNotification("Kurs o'chirildi!", "success");
+            }
+
+            showAdminCourses();
+        }
+
+        function showAdminLessons() {
+            document.getElementById('pageTitle').textContent = "📚 Darslar boshqaruvi";
+            updateActiveNav('showAdminLessons');
+
+            let lessonsHtml = `
+                <h2 style="margin-bottom: 20px;">📚 DARSLAR BOSHQARUVI</h2>
+                
+                <div class="task-sections">
+                    <div class="homework-section">
+                        <div class="section-title">🏠 Uyga Vazifalar</div>
+            `;
+
+            let homeworkCount = 0;
+            for (let taskId in tasks) {
+                if (tasks[taskId].task_section === 'homework' || !tasks[taskId].task_section) {
+                    const task = tasks[taskId];
+                    const course = courses[task.course_id];
+
+                    lessonsHtml += `
+                        <div class="card" style="margin-bottom: 15px;">
+                            <div class="card-title">${task.type === 'text' ? '📝' : '🎥'} ${task.title}</div>
+                            <div style="color: var(--text-secondary); margin-bottom: 10px;">
+                                Kurs: ${course ? course.title : 'Noma\'lum'}
+                            </div>
+                            <div class="action-buttons">
+                                <button class="action-btn" style="background-color: var(--accent-blue); color: white;" 
+                                        onclick="viewTaskDetails('${taskId}')">
+                                    <i class="fas fa-eye"></i> Ko'rish
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    homeworkCount++;
+                }
+            }
+
+            if (homeworkCount === 0) {
+                lessonsHtml += `
+                    <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                        <i class="fas fa-book" style="font-size: 32px; margin-bottom: 10px;"></i>
+                        <p>Hozircha uyga vazifalar yo'q</p>
+                    </div>
+                `;
+            }
+
+            lessonsHtml += `
+                    </div>
+                    
+                    <div class="lesson-section">
+                        <div class="section-title">🏫 Darsda Vazifalar</div>
+            `;
+
+            let lessonCount = 0;
+            for (let taskId in tasks) {
+                if (tasks[taskId].task_section === 'lesson') {
+                    const task = tasks[taskId];
+                    const course = courses[task.course_id];
+
+                    let statusBadge = '';
+                    if (task.lesson_status === 'active') {
+                        statusBadge = '<span class="status-badge status-pending" style="background-color: #4CAF50;">Faol</span>';
+                    } else if (task.lesson_status === 'completed') {
+                        statusBadge = '<span class="status-badge status-approved">Yakunlangan</span>';
+                    } else {
+                        statusBadge = '<span class="status-badge status-not-started">NoFaol</span>';
+                    }
+
+                    lessonsHtml += `
+                        <div class="card" style="margin-bottom: 15px;">
+                            <div class="card-title">⏱️ ${task.title} ${statusBadge}</div>
+                            <div style="color: var(--text-secondary); margin-bottom: 10px;">
+                                Kurs: ${course ? course.title : 'Noma\'lum'} | 
+                                Vaqt: ${task.time_limit || 2} daqiqa
+                            </div>
+                            <div class="action-buttons">
+                                <button class="action-btn" style="background-color: var(--accent-blue); color: white;" 
+                                        onclick="viewTaskDetails('${taskId}')">
+                                    <i class="fas fa-eye"></i> Ko'rish
+                                </button>
+                    `;
+
+                    if (task.lesson_status !== 'active') {
+                        lessonsHtml += `
+                                <button class="action-btn" style="background-color: var(--success); color: white;" 
+                                        onclick="startLessonForAll('${taskId}')">
+                                    <i class="fas fa-play"></i> Darsni boshlash
+                                </button>
+                        `;
+                    } else {
+                        lessonsHtml += `
+                                <button class="action-btn" style="background-color: var(--warning); color: white;" 
+                                        onclick="endLessonForAll('${taskId}')">
+                                    <i class="fas fa-stop"></i> Darsni to'xtatish
+                                </button>
+                        `;
+                    }
+
+                    lessonsHtml += `
+                            </div>
+                        </div>
+                    `;
+                    lessonCount++;
+                }
+            }
+
+            if (lessonCount === 0) {
+                lessonsHtml += `
+                    <div style="text-align: center; padding: 20px; color: var(--text-secondary);">
+                        <i class="fas fa-chalkboard-teacher" style="font-size: 32px; margin-bottom: 10px;"></i>
+                        <p>Hozircha dars vazifalari yo'q</p>
+                    </div>
+                `;
+            }
+
+            lessonsHtml += `
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = lessonsHtml;
+        }
+
+        function viewTaskDetails(taskId) {
+            const task = tasks[taskId];
+            const course = courses[task.course_id];
+
+            alert(`Vazifa: ${task.title}\nKurs: ${course ? course.title : 'Noma\'lum'}\nTuri: ${task.type}\nBall: ${task.max_points}\nMuddati: ${task.deadline}\n${task.task_section === 'lesson' ? `Vaqt chegarasi: ${task.time_limit} daqiqa\nHolati: ${task.lesson_status || 'inactive'}` : ''}`);
+        }
+
+        function showAdminTasks() {
+            document.getElementById('pageTitle').textContent = "📝 Vazifa boshqaruvi";
+            updateActiveNav('showAdminTasks');
+
+            let tasksHtml = `
+                <h2 style="margin-bottom: 20px;">📝 VAZIFA BOSHQARUVI</h2>
+            `;
+
+            for (let taskId in tasks) {
+                const task = tasks[taskId];
+                const course = courses[task.course_id];
+
+                tasksHtml += `
+                    <div class="card">
+                        <div class="card-title">${task.title}</div>
+                        <div class="card-subtitle">Kurs: ${course ? course.title : 'Noma\'lum'} | Turi: ${task.type === 'text' ? '📝 Matn' : task.type === 'video' ? '🎥 Video' : '⏱️ Dars'}</div>
+                        
+                        <div style="color: var(--text-secondary); margin-bottom: 15px; white-space: pre-line;">
+                            ${task.description}
+                        </div>
+                        
+                        <div style="color: var(--text-primary); margin-bottom: 15px;">
+                            <i class="fas fa-calendar-alt"></i> Muddati: ${task.deadline} | 
+                            <i class="fas fa-star"></i> Maksimal ball: ${task.max_points}
+                            ${task.type === 'lesson' ? ` | <i class="fas fa-clock"></i> Vaqt: ${task.time_limit} daqiqa` : ''}
+                            ${task.type === 'lesson' ? ` | <i class="fas fa-info-circle"></i> Holat: ${task.lesson_status || 'inactive'}` : ''}
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="action-btn" style="background-color: var(--danger); color: white;" 
+                                    onclick="deleteTask('${taskId}')">
+                                <i class="fas fa-trash"></i> O'chirish
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('contentArea').innerHTML = tasksHtml;
+        }
+
+        function deleteTask(taskId) {
+            if (!tasks[taskId]) {
+                db.showNotification("Vazifa topilmadi!", "error");
+                return;
+            }
+
+            const task = tasks[taskId];
+
+            if (!confirm(`"${task.title}" vazifasini rostdan ham o'chirmoqchimisiz?`)) {
+                return;
+            }
+
+            if (task.course_id && courses[task.course_id]) {
+                const course = courses[task.course_id];
+                const taskIndex = course.tasks ? course.tasks.indexOf(taskId) : -1;
+                if (taskIndex > -1) {
+                    course.tasks.splice(taskIndex, 1);
+                }
+            }
+
+            for (let subId in submissions) {
+                if (submissions[subId].task_id === taskId) {
+                    delete submissions[subId];
+                }
+            }
+
+            for (let username in users) {
+                const user = users[username];
+                if (user.submissions) {
+                    user.submissions = user.submissions.filter(subId => {
+                        const submission = submissions[subId];
+                        return !submission || submission.task_id !== taskId;
+                    });
+                }
+            }
+
+            delete tasks[taskId];
+
+            if (saveAllData()) {
+                db.showNotification("Vazifa o'chirildi!", "success");
+            }
+
+            showAdminTasks();
+        }
+
+        function showAdminSubmissions() {
+            document.getElementById('pageTitle').textContent = "📤 Topshiriqlar";
+            updateActiveNav('showAdminSubmissions');
+
+            let submissionsHtml = `
+                <h2 style="margin-bottom: 20px;">📤 TOPSHIRIQLAR</h2>
+                
+                <div style="margin-bottom: 20px;">
+                    <label style="margin-right: 10px;">Holat:</label>
+                    <select id="statusFilter" onchange="filterSubmissions()" style="padding: 8px; background-color: var(--bg-tertiary); color: white; border: none; border-radius: 5px;">
+                        <option value="all">Hammasi</option>
+                        <option value="pending">Kutilmoqda</option>
+                        <option value="approved">Qabul qilindi</option>
+                        <option value="rejected">Rad etildi</option>
+                    </select>
+                </div>
+            `;
+
+            if (Object.keys(submissions).length === 0) {
+                submissionsHtml += `
+                    <div class="card">
+                        <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                            <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 20px;"></i>
+                            <h3>Hech qanday topshiriq mavjud emas</h3>
+                        </div>
+                    </div>
+                `;
+            } else {
+                submissionsHtml += `
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Foydalanuvchi</th>
+                                    <th>Vazifa</th>
+                                    <th>Turi</th>
+                                    <th>Holati</th>
+                                    <th>Sana</th>
+                                    <th>Harakatlar</th>
+                                </tr>
+                            </thead>
+                            <tbody id="submissionsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+
+            document.getElementById('contentArea').innerHTML = submissionsHtml;
+            updateSubmissionsTable();
+        }
+
+        function updateSubmissionsTable() {
+            const tableBody = document.getElementById('submissionsTableBody');
+            if (!tableBody) return;
+
+            const statusFilter = document.getElementById('statusFilter') ? document.getElementById('statusFilter').value : 'all';
+
+            tableBody.innerHTML = '';
+
+            for (let subId in submissions) {
+                const submission = submissions[subId];
+
+                if (statusFilter !== 'all' && submission.status !== statusFilter) {
+                    continue;
+                }
+
+                const task = tasks[submission.task_id];
+                const taskTitle = task ? task.title : 'Noma\'lum';
+                const taskType = task ? (task.type === 'text' ? '📝' : task.type === 'video' ? '🎥' : '⏱️') : '❓';
+
+                let statusBadge = '';
+                if (submission.status === 'pending') {
+                    statusBadge = '<span class="status-badge status-pending">Kutilmoqda</span>';
+                } else if (submission.status === 'approved') {
+                    statusBadge = '<span class="status-badge status-approved">Qabul qilindi</span>';
+                } else {
+                    statusBadge = '<span class="status-badge status-rejected">Rad etildi</span>';
+                }
+
+                const date = new Date(submission.submission_time).toLocaleDateString('uz-UZ');
+
+                tableBody.innerHTML += `
+                    <tr>
+                        <td>${subId.substring(0, 8)}</td>
+                        <td>${submission.username}</td>
+                        <td>${taskTitle}</td>
+                        <td>${taskType}</td>
+                        <td>${statusBadge}</td>
+                        <td>${date}</td>
+                        <td>
+                            <button class="action-btn" style="background-color: var(--accent-blue); color: white;" 
+                                    onclick="viewSubmission('${subId}')">
+                                <i class="fas fa-eye"></i> Ko'rish
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }
+        }
+
+        function filterSubmissions() {
+            updateSubmissionsTable();
+        }
+
+        function viewSubmission(subId) {
+            const submission = submissions[subId];
+            const task = tasks[submission.task_id];
+
+            if (!task) {
+                db.showNotification("Vazifa topilmadi!", "error");
+                return;
+            }
+
+            document.getElementById('currentSubmissionId').value = subId;
+            document.getElementById('viewTaskTitle').textContent = task.title;
+            document.getElementById('viewTaskInfo').innerHTML = `
+                <div>Foydalanuvchi: ${submission.username}</div>
+                <div>Topshirilgan sana: ${new Date(submission.submission_time).toLocaleDateString('uz-UZ')}</div>
+                <div>Holat: ${submission.status === 'pending' ? 'Kutilmoqda' : submission.status === 'approved' ? 'Qabul qilindi' : 'Rad etildi'}</div>
+            `;
+
+            // Original vazifani ko'rsatish
+            if (task.type === 'text') {
+                document.getElementById('originalTaskText').textContent = task.text_content || '';
+                document.getElementById('originalTaskText').style.display = 'block';
+                document.getElementById('originalTaskVideo').style.display = 'none';
+            } else if (task.type === 'video') {
+                const videoPlayer = document.getElementById('originalVideoPlayer');
+                if (task.video_url) {
+                    videoPlayer.innerHTML = `
+                        <video controls class="video-player">
+                            <source src="${task.video_url}" type="video/mp4">
+                            Sizning brauzeringiz video teglarni qo'llab-quvvatlamaydi.
+                        </video>
+                    `;
+                }
+                document.getElementById('originalVideoFileName').textContent = task.video_filename || '';
+                document.getElementById('originalTaskText').style.display = 'none';
+                document.getElementById('originalTaskVideo').style.display = 'block';
+            }
+
+            // Talaba javobini ko'rsatish
+            if (submission.type === 'text') {
+                document.getElementById('studentAnswerText').textContent = submission.answer_text || '';
+                document.getElementById('studentAnswerText').style.display = 'block';
+                document.getElementById('studentAnswerVideo').style.display = 'none';
+            } else if (submission.type === 'video') {
+                const videoPlayer = document.getElementById('studentVideoPlayer');
+                if (submission.video_url) {
+                    videoPlayer.innerHTML = `
+                        <video controls class="video-player">
+                            <source src="${submission.video_url}" type="video/mp4">
+                            Sizning brauzeringiz video teglarni qo'llab-quvvatlamaydi.
+                        </video>
+                    `;
+                }
+                document.getElementById('studentVideoFileName').textContent = submission.video_file || '';
+                document.getElementById('studentAnswerText').style.display = 'none';
+                document.getElementById('studentAnswerVideo').style.display = 'block';
+            }
+
+            document.getElementById('submissionDate').textContent = new Date(submission.submission_time).toLocaleDateString('uz-UZ');
+
+            if (submission.status !== 'pending') {
+                document.getElementById('gradingSection').style.display = 'none';
+                document.getElementById('submissionResult').style.display = 'block';
+                document.getElementById('resultGrade').textContent = submission.grade || 'N/A';
+                document.getElementById('resultComment').textContent = submission.admin_comment || 'Yo\'q';
+            } else {
+                document.getElementById('gradingSection').style.display = 'block';
+                document.getElementById('submissionResult').style.display = 'none';
+                document.getElementById('submissionGrade').value = 50;
+                document.getElementById('submissionComment').value = '';
+            }
+
+            document.getElementById('viewSubmissionModal').style.display = 'flex';
+        }
+
+        function closeViewSubmissionModal() {
+            document.getElementById('viewSubmissionModal').style.display = 'none';
+        }
+
+        function approveSubmission() {
+            const subId = document.getElementById('currentSubmissionId').value;
+            const grade = parseInt(document.getElementById('submissionGrade').value);
+            const comment = document.getElementById('submissionComment').value.trim();
+
+            if (grade < 1 || grade > 100) {
+                db.showNotification("Baho 1 dan 100 gacha bo'lishi kerak!", "error");
+                return;
+            }
+
+            const submission = submissions[subId];
+            if (!submission) {
+                db.showNotification("Topshiriq topilmadi!", "error");
+                return;
+            }
+
+            submission.status = 'approved';
+            submission.grade = grade;
+            submission.admin_comment = comment;
+            submission.graded_by = currentUser;
+            submission.graded_time = new Date().toISOString();
+
+            if (users[submission.username]) {
+                users[submission.username].points += grade;
+                users[submission.username].total_score = (users[submission.username].total_score || 0) + grade;
+
+                const userSubs = Object.values(submissions).filter(s => s.username === submission.username && s.grade);
+                if (userSubs.length > 0) {
+                    const avgGrade = userSubs.reduce((sum, s) => sum + s.grade, 0) / userSubs.length;
+                    users[submission.username].rating = Math.min(5, parseFloat((avgGrade / 20).toFixed(1)));
+                }
+            }
+
+            if (saveAllData()) {
+                db.showNotification(`Topshiriq qabul qilindi! Baho: ${grade}/100`, "success");
+            }
+
+            closeViewSubmissionModal();
+            showAdminSubmissions();
+        }
+
+        function rejectSubmission() {
+            const subId = document.getElementById('currentSubmissionId').value;
+            const comment = document.getElementById('submissionComment').value.trim();
+
+            if (!comment) {
+                db.showNotification("Iltimos, rad etish sababini kiriting!", "error");
+                return;
+            }
+
+            const submission = submissions[subId];
+            if (!submission) {
+                db.showNotification("Topshiriq topilmadi!", "error");
+                return;
+            }
+
+            submission.status = 'rejected';
+            submission.admin_comment = comment;
+            submission.graded_by = currentUser;
+            submission.graded_time = new Date().toISOString();
+
+            if (saveAllData()) {
+                db.showNotification("Topshiriq rad etildi!", "success");
+            }
+
+            closeViewSubmissionModal();
+            showAdminSubmissions();
+        }
+
+        function showAdminUsers() {
+            document.getElementById('pageTitle').textContent = "👥 Foydalanuvchilar";
+            updateActiveNav('showAdminUsers');
+
+            let usersHtml = `
+                <h2 style="margin-bottom: 20px;">👥 FOYDALANUVCHILAR</h2>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Foydalanuvchi</th>
+                                <th>Ro'yxatdan o'tgan sana</th>
+                                <th>Kurslar</th>
+                                <th>Topshiriqlar</th>
+                                <th>Ball</th>
+                                <th>Reyting</th>
+                                <th>Harakatlar</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            for (let username in users) {
+                const user = users[username];
+                const regDate = new Date(user.registration_date).toLocaleDateString('uz-UZ');
+
+                usersHtml += `
+                    <tr>
+                        <td>${username}</td>
+                        <td>${regDate}</td>
+                        <td>${user.courses ? user.courses.length : 0}</td>
+                        <td>${user.submissions ? user.submissions.length : 0}</td>
+                        <td>${user.total_score || 0}</td>
+                        <td>${user.rating}/5</td>
+                        <td>
+                            <button class="action-btn" style="background-color: var(--accent-blue); color: white;" 
+                                    onclick="viewUserDetails('${username}')">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="action-btn" style="background-color: var(--warning); color: white;" 
+                                    onclick="editUser('${username}')">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="action-btn" style="background-color: var(--danger); color: white;" 
+                                    onclick="deleteUser('${username}')">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }
+
+            usersHtml += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = usersHtml;
+        }
+
+        function viewUserDetails(username) {
+            const user = users[username];
+            if (!user) {
+                db.showNotification("Foydalanuvchi topilmadi!", "error");
+                return;
+            }
+
+            alert(`Foydalanuvchi: ${username}\nRo'yxatdan o'tgan sana: ${new Date(user.registration_date).toLocaleDateString('uz-UZ')}\nKurslar soni: ${user.courses ? user.courses.length : 0}\nTopshiriqlar soni: ${user.submissions ? user.submissions.length : 0}\nUmumiy ball: ${user.total_score || 0}\nReyting: ${user.rating}/5`);
+        }
+
+        function editUser(username) {
+            const newPassword = prompt("Yangi parol kiriting (agar o'zgartirmoqchi bo'lsangiz):");
+            if (newPassword) {
+                users[username].password = db.hashPassword(newPassword);
+                if (saveAllData()) {
+                    db.showNotification("Foydalanuvchi paroli yangilandi!", "success");
+                }
+            }
+        }
+
+        function deleteUser(username) {
+            if (username === currentUser) {
+                db.showNotification("O'zingizni o'chira olmaysiz!", "error");
+                return;
+            }
+
+            if (!users[username]) {
+                db.showNotification("Foydalanuvchi topilmadi!", "error");
+                return;
+            }
+
+            if (!confirm(`${username} foydalanuvchisini rostdan ham o'chirmoqchimisiz?`)) {
+                return;
+            }
+
+            for (let subId in submissions) {
+                if (submissions[subId].username === username) {
+                    delete submissions[subId];
+                }
+            }
+
+            for (let courseId in courses) {
+                if (courses[courseId].students) {
+                    const index = courses[courseId].students.indexOf(username);
+                    if (index > -1) {
+                        courses[courseId].students.splice(index, 1);
+                    }
+                }
+            }
+
+            delete users[username];
+
+            if (saveAllData()) {
+                db.showNotification("Foydalanuvchi o'chirildi!", "success");
+            }
+
+            showAdminUsers();
+        }
+
+        function showAdminGrading() {
+            document.getElementById('pageTitle').textContent = "⭐ Umumiy statistika";
+            updateActiveNav('showAdminGrading');
+
+            // Barcha foydalanuvchilarni umumiy ballar bo'yicha saralash
+            const allUsers = Object.entries(users).map(([username, user]) => {
+                const userSubs = Object.values(submissions).filter(s => s.username === username);
+                const approvedSubs = userSubs.filter(s => s.status === 'approved');
+                const totalScore = approvedSubs.reduce((sum, sub) => sum + (sub.grade || 0), 0);
+                const avgScore = approvedSubs.length > 0 ? totalScore / approvedSubs.length : 0;
+                const completedTasks = approvedSubs.length;
+
+                return {
+                    username,
+                    coursesCount: user.courses ? user.courses.length : 0,
+                    totalSubmissions: userSubs.length,
+                    completedTasks: completedTasks,
+                    totalScore,
+                    avgScore,
+                    rating: user.rating || 0
+                };
+            });
+
+            // Umumiy ballar bo'yicha saralash
+            allUsers.sort((a, b) => b.totalScore - a.totalScore);
+
+            let gradingHtml = `
+                <h2 style="margin-bottom: 20px;">⭐ UMUMIY STATISTIKA</h2>
+                
+                <div style="display: flex; gap: 20px; margin-bottom: 30px; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 250px; background-color: var(--card-bg); padding: 20px; border-radius: 12px;">
+                        <h3>🏆 Umumiy natijalar</h3>
+                        <div style="margin-top: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>Jami foydalanuvchilar:</span>
+                                <strong>${allUsers.length}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>Jami topshiriqlar:</span>
+                                <strong>${Object.keys(submissions).length}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>Qabul qilingan topshiriqlar:</span>
+                                <strong>${Object.values(submissions).filter(s => s.status === 'approved').length}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>Kutilayotgan topshiriqlar:</span>
+                                <strong>${Object.values(submissions).filter(s => s.status === 'pending').length}</strong>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="flex: 1; min-width: 250px; background-color: var(--card-bg); padding: 20px; border-radius: 12px;">
+                        <h3>📊 O'rtacha ko'rsatkichlar</h3>
+                        <div style="margin-top: 15px;">
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>O'rtacha ball:</span>
+                                <strong>${allUsers.length > 0 ? (allUsers.reduce((sum, u) => sum + u.avgScore, 0) / allUsers.length).toFixed(1) : 0}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>O'rtacha topshiriqlar:</span>
+                                <strong>${allUsers.length > 0 ? (allUsers.reduce((sum, u) => sum + u.totalSubmissions, 0) / allUsers.length).toFixed(1) : 0}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>O'rtacha bajarilgan:</span>
+                                <strong>${allUsers.length > 0 ? (allUsers.reduce((sum, u) => sum + u.completedTasks, 0) / allUsers.length).toFixed(1) : 0}</strong>
+                            </div>
+                            <div style="display: flex; justify-content: space-between; margin-bottom: 10px;">
+                                <span>O'rtacha reyting:</span>
+                                <strong>${allUsers.length > 0 ? (allUsers.reduce((sum, u) => sum + u.rating, 0) / allUsers.length).toFixed(1) : 0}/5</strong>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <h3 style="margin-bottom: 15px;">📈 Reyting jadvali</h3>
+                
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>O'rin</th>
+                                <th>Foydalanuvchi</th>
+                                <th>Kurslar</th>
+                                <th>Topshiriqlar</th>
+                                <th>Bajarilgan</th>
+                                <th>Umumiy ball</th>
+                                <th>O'rtacha baho</th>
+                                <th>Reyting</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+
+            allUsers.forEach((user, index) => {
+                const medal = index === 0 ? '🥇' : index === 1 ? '🥈' : index === 2 ? '🥉' : `${index + 1}.`;
+
+                gradingHtml += `
+                    <tr>
+                        <td>${medal}</td>
+                        <td><strong>${user.username}</strong></td>
+                        <td>${user.coursesCount}</td>
+                        <td>${user.totalSubmissions}</td>
+                        <td>${user.completedTasks}</td>
+                        <td><strong style="color: var(--warning);">${user.totalScore}</strong></td>
+                        <td>${user.avgScore.toFixed(1)}</td>
+                        <td>
+                            <div style="display: flex; align-items: center;">
+                                <div style="color: gold; margin-right: 5px;">★</div>
+                                <div>${user.rating}/5</div>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+
+            gradingHtml += `
+                        </tbody>
+                    </table>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = gradingHtml;
+        }
+
+        // ==================== FOYDALANUVCHI FUNKSIYALARI ====================
+
+        function showUserDashboard() {
+            document.getElementById('pageTitle').textContent = "🏠 Bosh sahifa";
+            updateActiveNav('showUserDashboard');
+
+            const user = users[currentUser];
+            if (!user) {
+                logout();
+                return;
+            }
+
+            const content = `
+                <h2 style="margin-bottom: 20px;">🏠 BOSH SAHIFA</h2>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-title">📚 Kurslar</div>
+                        <div class="stat-value">${user.courses ? user.courses.length : 0}</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-title">⭐ Umumiy ball</div>
+                        <div class="stat-value">${user.total_score || 0}</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-title">📊 O'rtacha baho</div>
+                        <div class="stat-value">${user.rating}/5</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-title">✅ Bajarildi</div>
+                        <div class="stat-value">${Object.values(submissions).filter(s => s.username === currentUser && s.status === 'approved').length}</div>
+                    </div>
+                </div>
+                
+                <div class="task-sections">
+                    <div class="homework-section">
+                        <div class="section-title">🏠 Uyga Vazifalar</div>
+                        <div id="homeworkTasks">
+                            <!-- Uyga vazifalar bu yerda ko'rsatiladi -->
+                        </div>
+                    </div>
+                    
+                    <div class="lesson-section">
+                        <div class="section-title">🏫 Darsda Vazifalar</div>
+                        <div id="lessonTasks">
+                            <!-- Dars vazifalari bu yerda ko'rsatiladi -->
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = content;
+            loadUserTasks();
+        }
+
+        function loadUserTasks() {
+            const user = users[currentUser];
+            if (!user || !user.courses) return;
+
+            let homeworkTasksHtml = '';
+            let lessonTasksHtml = '';
+
+            let allTasks = [];
+            user.courses.forEach(courseId => {
+                const course = courses[courseId];
+                if (course && course.tasks) {
+                    course.tasks.forEach(taskId => {
+                        if (tasks[taskId]) {
+                            allTasks.push({
+                                ...tasks[taskId],
+                                course: course
+                            });
+                        }
+                    });
+                }
+            });
+
+            allTasks.forEach(task => {
+                const userSub = Object.values(submissions).find(s =>
+                    s.username === currentUser && s.task_id === task.id
+                );
+
+                const statusClass = userSub ?
+                    (userSub.status === 'pending' ? 'status-in-progress' :
+                        userSub.status === 'approved' ? 'status-completed' : 'status-not-started') :
+                    'status-not-started';
+
+                const statusText = userSub ?
+                    (userSub.status === 'pending' ? '⏳ Kutilmoqda' :
+                        userSub.status === 'approved' ? '✅ Bajarildi' : '❌ Rad etildi') :
+                    '🆕 Yangi';
+
+                let taskHtml = `
+                    <div class="card" style="margin-bottom: 15px;">
+                        <div class="card-title">
+                            ${task.type === 'text' ? '📝' : task.type === 'video' ? '🎥' : '⏱️'} ${task.title}
+                            <span class="task-status ${statusClass}">${statusText}</span>
+                        </div>
+                        <div style="color: var(--text-secondary); margin-bottom: 10px;">
+                            ${task.description.substring(0, 100)}...
+                        </div>
+                        <div class="action-buttons">
+                `;
+
+                if (task.type === 'video' && task.video_url) {
+                    taskHtml += `
+                        <button class="btn btn-primary" onclick="showTaskVideo('${task.id}')">
+                            <i class="fas fa-play"></i> Video ko'rish
+                        </button>
+                    `;
+                }
+
+                if (!userSub) {
+                    if (task.type === 'lesson') {
+                        if (task.lesson_status === 'active') {
+                            taskHtml += `
+                                <button class="btn btn-success" onclick="joinLesson('${task.id}')">
+                                    <i class="fas fa-play-circle"></i> Darsga qo'shilish
+                                </button>
+                            `;
+                        } else if (task.lesson_status === 'completed') {
+                            taskHtml += `
+                                <button class="btn btn-secondary" disabled>
+                                    <i class="fas fa-clock"></i> Vaqt tugadi
+                                </button>
+                            `;
+                        } else {
+                            taskHtml += `
+                                <button class="btn btn-secondary" disabled>
+                                    <i class="fas fa-hourglass-start"></i> Kutilmoqda
+                                </button>
+                            `;
+                        }
+                    } else {
+                        taskHtml += `
+                            <button class="btn btn-success" onclick="showSubmitTaskModal('${task.id}')">
+                                <i class="fas fa-upload"></i> Topshirish
+                            </button>
+                        `;
+                    }
+                } else {
+                    taskHtml += `
+                        <button class="btn btn-primary" onclick="viewMySubmission('${userSub.id}')">
+                            <i class="fas fa-eye"></i> Natijani ko'rish
+                        </button>
+                    `;
+                }
+
+                taskHtml += `
+                        </div>
+                    </div>
+                `;
+
+                if (task.task_section === 'lesson') {
+                    lessonTasksHtml += taskHtml;
+                } else {
+                    homeworkTasksHtml += taskHtml;
+                }
+            });
+
+            if (!homeworkTasksHtml) {
+                homeworkTasksHtml = `
+                    <div style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                        <i class="fas fa-book" style="font-size: 32px; margin-bottom: 10px;"></i>
+                        <p>Hozircha uyga vazifalar yo'q</p>
+                    </div>
+                `;
+            }
+
+            if (!lessonTasksHtml) {
+                lessonTasksHtml = `
+                    <div style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                        <i class="fas fa-chalkboard-teacher" style="font-size: 32px; margin-bottom: 10px;"></i>
+                        <p>Hozircha dars vazifalari yo'q</p>
+                    </div>
+                `;
+            }
+
+            document.getElementById('homeworkTasks').innerHTML = homeworkTasksHtml;
+            document.getElementById('lessonTasks').innerHTML = lessonTasksHtml;
+        }
+
+        function showUserCourses() {
+            document.getElementById('pageTitle').textContent = "📚 Mening kurslarim";
+            updateActiveNav('showUserCourses');
+
+            const user = users[currentUser];
+            if (!user) {
+                logout();
+                return;
+            }
+
+            let coursesHtml = `
+                <h2 style="margin-bottom: 20px;">📚 KURSLAR</h2>
+                
+                <h3 style="margin-bottom: 15px;">📖 Mening kurslarim:</h3>
+            `;
+
+            if (!user.courses || user.courses.length === 0) {
+                coursesHtml += `
+                    <div class="card">
+                        <div style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                            <i class="fas fa-book" style="font-size: 48px; margin-bottom: 20px;"></i>
+                            <h3>Siz hech qanday kursga yozilmagansiz</h3>
+                        </div>
+                    </div>
+                `;
+            } else {
+                user.courses.forEach(courseId => {
+                    const course = courses[courseId];
+                    if (!course) return;
+
+                    coursesHtml += `
+                        <div class="card">
+                            <div class="card-title">${course.title}</div>
+                            <div class="card-subtitle">${course.description}</div>
+                            
+                            <div style="color: var(--text-secondary); margin-bottom: 15px;">
+                                <i class="fas fa-chalkboard-teacher"></i> ${course.instructor} | 
+                                <i class="fas fa-clock"></i> ${course.duration} | 
+                                <i class="fas fa-tasks"></i> ${course.tasks ? course.tasks.length : 0} vazifa
+                            </div>
+                            
+                            <button class="btn btn-primary" onclick="viewCourseTasks('${courseId}')">
+                                <i class="fas fa-tasks"></i> VAZIFALARNI KO'RISH
+                            </button>
+                        </div>
+                    `;
+                });
+            }
+
+            coursesHtml += `<h3 style="margin-top: 30px; margin-bottom: 15px;">🎯 Barcha kurslar:</h3>`;
+
+            let availableCourses = 0;
+            for (let courseId in courses) {
+                if (!user.courses || !user.courses.includes(courseId)) {
+                    availableCourses++;
+                    const course = courses[courseId];
+
+                    coursesHtml += `
+                        <div class="card">
+                            <div class="card-title">${course.title}</div>
+                            <div class="card-subtitle">${course.description}</div>
+                            
+                            <div style="color: var(--text-secondary); margin-bottom: 15px;">
+                                <i class="fas fa-chalkboard-teacher"></i> ${course.instructor} | 
+                                <i class="fas fa-clock"></i> ${course.duration} | 
+                                <i class="fas fa-signal"></i> ${course.level} | 
+                                <i class="fas fa-users"></i> ${course.students ? course.students.length : 0} talaba
+                            </div>
+                            
+                            <button class="btn btn-success" onclick="enrollCourse('${courseId}')">
+                                <i class="fas fa-plus"></i> RO'YXATDAN O'TISH
+                            </button>
+                        </div>
+                    `;
+                }
+            }
+
+            if (availableCourses === 0) {
+                coursesHtml += `
+                    <div class="card">
+                        <div style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                            <i class="fas fa-check-circle" style="font-size: 48px; margin-bottom: 20px;"></i>
+                            <h3>Barcha kurslarga allaqachon yozilgansiz!</h3>
+                        </div>
+                    </div>
+                `;
+            }
+
+            document.getElementById('contentArea').innerHTML = coursesHtml;
+        }
+
+        function viewCourseTasks(courseId) {
+            const course = courses[courseId];
+            if (!course) {
+                db.showNotification("Kurs topilmadi!", "error");
+                return;
+            }
+
+            let tasksHtml = `
+                <h2>${course.title} - VAZIFALAR</h2>
+                <p style="color: var(--text-secondary); margin-bottom: 20px;">${course.description}</p>
+            `;
+
+            if (!course.tasks || course.tasks.length === 0) {
+                tasksHtml += `
+                    <div class="card">
+                        <div style="text-align: center; padding: 30px; color: var(--text-secondary);">
+                            <i class="fas fa-tasks" style="font-size: 48px; margin-bottom: 20px;"></i>
+                            <h3>Bu kursda hozircha vazifalar yo'q</h3>
+                        </div>
+                    </div>
+                `;
+            } else {
+                course.tasks.forEach(taskId => {
+                    const task = tasks[taskId];
+                    if (!task) return;
+
+                    const userSub = Object.values(submissions).find(s =>
+                        s.username === currentUser && s.task_id === taskId
+                    );
+
+                    const taskTypeIcon = task.type === 'text' ? '📝' : task.type === 'video' ? '🎥' : '⏱️';
+
+                    let statusInfo = '';
+                    if (task.type === 'lesson') {
+                        if (task.lesson_status === 'active') {
+                            statusInfo = `<span class="status-badge" style="background-color: #4CAF50;">Dars davom etmoqda</span>`;
+                        } else if (task.lesson_status === 'completed') {
+                            statusInfo = `<span class="status-badge" style="background-color: var(--danger);">Vaqt tugadi</span>`;
+                        } else {
+                            statusInfo = `<span class="status-badge" style="background-color: var(--text-secondary);">Kutilmoqda</span>`;
+                        }
+                    }
+
+                    tasksHtml += `
+                        <div class="card">
+                            <div class="card-title">${taskTypeIcon} ${task.title}</div>
+                            <div style="white-space: pre-line; color: var(--text-secondary); margin-bottom: 15px;">
+                                ${task.description}
+                            </div>
+                            
+                            <div style="color: var(--text-primary); margin-bottom: 15px;">
+                                <i class="fas fa-calendar-alt"></i> Muddati: ${task.deadline} | 
+                                <i class="fas fa-star"></i> Maksimal ball: ${task.max_points} |
+                                <i class="fas fa-file"></i> Turi: ${task.type === 'text' ? 'Matn' : task.type === 'video' ? 'Video' : 'Dars'}
+                                ${task.type === 'lesson' ? ` | <i class="fas fa-clock"></i> Vaqt: ${task.time_limit} daqiqa` : ''}
+                            </div>
+                            
+                            ${statusInfo}
+                            
+                            <div class="action-buttons">
+                                ${task.type === 'video' ? `
+                                    <button class="btn btn-primary" onclick="showTaskVideo('${taskId}')">
+                                        <i class="fas fa-video"></i> VIDEO KO'RISH
+                                    </button>
+                                ` : ''}
+                    `;
+
+                    if (userSub) {
+                        const statusBadge = userSub.status === 'pending' ?
+                            '<span class="status-badge status-pending">Kutilmoqda</span>' :
+                            userSub.status === 'approved' ?
+                                '<span class="status-badge status-approved">Qabul qilindi</span>' :
+                                '<span class="status-badge status-rejected">Rad etildi</span>';
+
+                        tasksHtml += `
+                                ${statusBadge}
+                                <button class="btn btn-primary" onclick="viewMySubmission('${userSub.id}')">
+                                    <i class="fas fa-eye"></i> NATIJANI KO'RISH
+                                </button>
+                        `;
+                    } else {
+                        if (task.type === 'lesson') {
+                            if (task.lesson_status === 'active') {
+                                tasksHtml += `
+                                    <button class="btn btn-success" onclick="joinLesson('${taskId}')">
+                                        <i class="fas fa-play-circle"></i> DARSGA QO'SHILISH
+                                    </button>
+                                `;
+                            } else if (task.lesson_status === 'completed') {
+                                tasksHtml += `
+                                    <button class="btn btn-secondary" disabled>
+                                        <i class="fas fa-clock"></i> VAQT TUGADI
+                                    </button>
+                                `;
+                            } else {
+                                tasksHtml += `
+                                    <button class="btn btn-secondary" disabled>
+                                        <i class="fas fa-hourglass-start"></i> KUTILMOQDA
+                                    </button>
+                                `;
+                            }
+                        } else {
+                            tasksHtml += `
+                                <button class="btn btn-success" onclick="showSubmitTaskModal('${taskId}')">
+                                    <i class="fas fa-upload"></i> TOPSHIRISH
+                                </button>
+                            `;
+                        }
+                    }
+
+                    tasksHtml += `
+                            </div>
+                        </div>
+                    `;
+                });
+            }
+
+            document.getElementById('contentArea').innerHTML = tasksHtml;
+            updateActiveNav();
+        }
+
+        function enrollCourse(courseId) {
+            const user = users[currentUser];
+            const course = courses[courseId];
+
+            if (!user || !course) {
+                db.showNotification("Xatolik yuz berdi!", "error");
+                return;
+            }
+
+            if (!user.courses) user.courses = [];
+            if (!course.students) course.students = [];
+
+            if (user.courses.includes(courseId)) {
+                db.showNotification("Siz allaqachon bu kursga yozilgansiz!", "warning");
+                return;
+            }
+
+            user.courses.push(courseId);
+            course.students.push(currentUser);
+
+            if (saveAllData()) {
+                db.showNotification(`"${course.title}" kursiga muvaffaqiyatli yozildingiz!`, "success");
+            }
+
+            showUserCourses();
+        }
+
+        function showSubmitTaskModal(taskId) {
+            currentTaskId = taskId;
+            const task = tasks[taskId];
+
+            if (!task) {
+                db.showNotification("Vazifa topilmadi!", "error");
+                return;
+            }
+
+            document.getElementById('submitTaskTitle').textContent = task.title;
+            document.getElementById('submitTaskInfo').innerHTML = `
+                <div>Muddati: ${task.deadline}</div>
+                <div>Maksimal ball: ${task.max_points}</div>
+                <div>Turi: ${task.type === 'text' ? 'Matn' : task.type === 'video' ? 'Video' : 'Dars'}</div>
+            `;
+
+            document.getElementById('textSubmissionSection').style.display = 'none';
+            document.getElementById('videoSubmissionSection').style.display = 'none';
+            document.getElementById('lessonSubmissionSection').style.display = 'none';
+
+            if (task.type === 'text') {
+                document.getElementById('submitTaskContent').innerHTML = `
+                    <h4>Vazifa matni:</h4>
+                    <div style="white-space: pre-line; background-color: var(--bg-tertiary); padding: 15px; border-radius: 8px; margin-top: 10px;">
+                        ${task.text_content || ''}
+                    </div>
+                `;
+                document.getElementById('textSubmissionSection').style.display = 'block';
+                document.getElementById('taskAnswerText').value = '';
+            } else if (task.type === 'video') {
+                document.getElementById('submitTaskContent').innerHTML = `
+                    <h4>Video vazifa:</h4>
+                    <div style="background-color: var(--bg-tertiary); padding: 15px; border-radius: 8px; margin-top: 10px;">
+                        <i class="fas fa-video"></i> ${task.video_filename || ''}
+                    </div>
+                `;
+                document.getElementById('videoSubmissionSection').style.display = 'block';
+                document.getElementById('submissionVideoFile').value = '';
+                document.getElementById('submissionVideoPreview').style.display = 'none';
+
+                document.getElementById('submissionVideoFile').addEventListener('change', function(e) {
+                    const file = e.target.files[0];
+                    if (file) {
+                        document.getElementById('submissionVideoFileName').textContent = file.name;
+                        document.getElementById('submissionVideoPreview').style.display = 'block';
+                        
+                        const videoURL = URL.createObjectURL(file);
+                        document.getElementById('submissionVideoPlayer').innerHTML = `
+                            <video controls class="video-player">
+                                <source src="${videoURL}" type="${file.type}">
+                                Sizning brauzeringiz video teglarni qo'llab-quvvatlamaydi.
+                            </video>
+                        `;
+                    }
+                });
+            }
+
+            document.getElementById('submitTaskModal').style.display = 'flex';
+        }
+
+        function closeSubmitTaskModal() {
+            document.getElementById('submitTaskModal').style.display = 'none';
+            currentTaskId = null;
+        }
+
+        function submitTask() {
+            const task = tasks[currentTaskId];
+            if (!task) {
+                db.showNotification("Vazifa topilmadi!", "error");
+                return;
+            }
+
+            const subId = 'sub_' + Date.now();
+
+            const submission = {
+                id: subId,
+                username: currentUser,
+                task_id: currentTaskId,
+                type: task.type,
+                status: 'pending',
+                submission_time: new Date().toISOString()
+            };
+
+            if (task.type === 'text') {
+                const answerText = document.getElementById('taskAnswerText').value.trim();
+                if (!answerText) {
+                    db.showNotification("Iltimos, javobingizni yozing!", "error");
+                    return;
+                }
+                submission.answer_text = answerText;
+            } else if (task.type === 'video') {
+                const videoFile = document.getElementById('submissionVideoFile').files[0];
+                if (!videoFile) {
+                    db.showNotification("Iltimos, video faylni tanlang!", "error");
+                    return;
+                }
+                submission.video_file = videoFile.name;
+                submission.video_url = URL.createObjectURL(videoFile);
+            } else {
+                closeSubmitTaskModal();
+                return;
+            }
+
+            submissions[subId] = submission;
+
+            if (users[currentUser]) {
+                if (!users[currentUser].submissions) {
+                    users[currentUser].submissions = [];
+                }
+                users[currentUser].submissions.push(subId);
+            }
+
+            if (saveAllData()) {
+                db.showNotification("Vazifa topshirildi! Administrator tekshiruvini kuting.", "success");
+            }
+
+            closeSubmitTaskModal();
+            showUserAllTasks();
+        }
+
+        function showUserSubmissions() {
+            document.getElementById('pageTitle').textContent = "📤 Topshiriqlarim";
+            updateActiveNav('showUserSubmissions');
+
+            const user = users[currentUser];
+            if (!user) {
+                logout();
+                return;
+            }
+
+            const userSubs = Object.values(submissions).filter(s => s.username === currentUser);
+
+            if (userSubs.length === 0) {
+                document.getElementById('contentArea').innerHTML = `
+                    <h2 style="margin-bottom: 20px;">📤 MENING TOPSHIRIQLARIM</h2>
+                    <div class="card">
+                        <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                            <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 20px;"></i>
+                            <h3>Siz hali hech qanday vazifa topshirmagansiz</h3>
+                            <p style="margin-top: 10px;">Avval vazifalarni topshiring</p>
+                            <button class="btn btn-primary" onclick="showUserAllTasks()" style="margin-top: 20px;">
+                                <i class="fas fa-tasks"></i> VAZIFALARNI KO'RISH
+                            </button>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            let subsHtml = `
+                <h2 style="margin-bottom: 20px;">📤 MENING TOPSHIRIQLARIM</h2>
+            `;
+
+            userSubs.sort((a, b) => new Date(b.submission_time) - new Date(a.submission_time));
+
+            userSubs.forEach(sub => {
+                const task = tasks[sub.task_id];
+                const taskTypeIcon = task ? (task.type === 'text' ? '📝' : task.type === 'video' ? '🎥' : '⏱️') : '❓';
+
+                const statusBadge = sub.status === 'pending' ?
+                    '<span class="status-badge status-pending">Kutilmoqda</span>' :
+                    sub.status === 'approved' ?
+                        '<span class="status-badge status-approved">Qabul qilindi</span>' :
+                        '<span class="status-badge status-rejected">Rad etildi</span>';
+
+                subsHtml += `
+                    <div class="card">
+                        <div class="card-title">${taskTypeIcon} ${task ? task.title : 'Noma\'lum vazifa'}</div>
+                        
+                        <div style="color: var(--text-secondary); margin-bottom: 15px;">
+                            ${statusBadge}
+                            <span style="margin-left: 15px;">
+                                <i class="fas fa-calendar-alt"></i> ${new Date(sub.submission_time).toLocaleDateString('uz-UZ')}
+                            </span>
+                            <span style="margin-left: 15px;">
+                                <i class="fas fa-file"></i> ${sub.type === 'text' ? 'Matn' : sub.type === 'video' ? 'Video' : 'Dars'}
+                            </span>
+                `;
+
+                if (sub.grade) {
+                    subsHtml += `
+                            <span style="margin-left: 15px; color: var(--warning);">
+                                <i class="fas fa-star"></i> Baho: ${sub.grade}/100
+                            </span>
+                    `;
+                }
+
+                subsHtml += `
+                        </div>
+                        
+                        <button class="btn btn-primary" onclick="viewMySubmission('${sub.id}')">
+                            <i class="fas fa-eye"></i> BATAFSIL
+                        </button>
+                    </div>
+                `;
+            });
+
+            document.getElementById('contentArea').innerHTML = subsHtml;
+        }
+
+        function viewMySubmission(subId) {
+            const submission = submissions[subId];
+            const task = tasks[submission.task_id];
+
+            document.getElementById('myTaskTitle').textContent = task ? task.title : 'Noma\'lum vazifa';
+            document.getElementById('myTaskInfo').innerHTML = `
+                <div>Topshirilgan sana: ${new Date(submission.submission_time).toLocaleDateString('uz-UZ')}</div>
+                <div>Turi: ${submission.type === 'text' ? 'Matn' : submission.type === 'video' ? 'Video' : 'Dars'}</div>
+            `;
+
+            if (task) {
+                if (task.type === 'text') {
+                    document.getElementById('myOriginalTaskText').textContent = task.text_content || '';
+                    document.getElementById('myOriginalTaskText').style.display = 'block';
+                    document.getElementById('myOriginalTaskVideo').style.display = 'none';
+                } else if (task.type === 'video') {
+                    const videoPlayer = document.getElementById('myOriginalVideoPlayer');
+                    if (task.video_url) {
+                        videoPlayer.innerHTML = `
+                            <video controls class="video-player">
+                                <source src="${task.video_url}" type="video/mp4">
+                                Sizning brauzeringiz video teglarni qo'llab-quvvatlamaydi.
+                            </video>
+                        `;
+                    }
+                    document.getElementById('myOriginalVideoFileName').textContent = task.video_filename || '';
+                    document.getElementById('myOriginalTaskText').style.display = 'none';
+                    document.getElementById('myOriginalTaskVideo').style.display = 'block';
+                }
+            }
+
+            if (submission.type === 'text') {
+                document.getElementById('myAnswerText').textContent = submission.answer_text || '';
+                document.getElementById('myAnswerText').style.display = 'block';
+                document.getElementById('myAnswerVideo').style.display = 'none';
+            } else if (submission.type === 'video') {
+                const videoPlayer = document.getElementById('myVideoPlayer');
+                if (submission.video_url) {
+                    videoPlayer.innerHTML = `
+                        <video controls class="video-player">
+                            <source src="${submission.video_url}" type="video/mp4">
+                            Sizning brauzeringiz video teglarni qo'llab-quvvatlamaydi.
+                        </video>
+                    `;
+                }
+                document.getElementById('myVideoFileName').textContent = submission.video_file || '';
+                document.getElementById('myAnswerText').style.display = 'none';
+                document.getElementById('myAnswerVideo').style.display = 'block';
+            }
+
+            document.getElementById('mySubmissionDate').textContent = new Date(submission.submission_time).toLocaleDateString('uz-UZ');
+
+            let statusHtml = '';
+            if (submission.status === 'pending') {
+                statusHtml = `
+                    <div class="card" style="background-color: var(--warning); color: white; margin-top: 20px;">
+                        <div class="card-title">
+                            <i class="fas fa-clock"></i> Kutilmoqda
+                        </div>
+                        <p>Administrator tekshiruvi kutilmoqda...</p>
+                    </div>
+                `;
+            } else if (submission.status === 'approved') {
+                statusHtml = `
+                    <div class="card" style="background-color: var(--success); color: white; margin-top: 20px;">
+                        <div class="card-title">
+                            <i class="fas fa-check-circle"></i> Qabul qilindi
+                        </div>
+                        <p>Baho: ${submission.grade || 'N/A'}/100</p>
+                        <p>Izoh: ${submission.admin_comment || "Yo'q"}</p>
+                    </div>
+                `;
+            } else {
+                statusHtml = `
+                    <div class="card" style="background-color: var(--danger); color: white; margin-top: 20px;">
+                        <div class="card-title">
+                            <i class="fas fa-times-circle"></i> Rad etildi
+                        </div>
+                        <p>Sabab: ${submission.admin_comment || "Ko'rsatilmagan"}</p>
+                    </div>
+                `;
+            }
+
+            document.getElementById('mySubmissionStatus').innerHTML = statusHtml;
+            document.getElementById('viewMySubmissionModal').style.display = 'flex';
+        }
+
+        function closeViewMySubmissionModal() {
+            document.getElementById('viewMySubmissionModal').style.display = 'none';
+        }
+
+        function showUserStats() {
+            document.getElementById('pageTitle').textContent = "📊 Statistika";
+            updateActiveNav('showUserStats');
+
+            const user = users[currentUser];
+            if (!user) {
+                logout();
+                return;
+            }
+
+            const userSubs = Object.values(submissions).filter(s => s.username === currentUser);
+            const approvedSubs = userSubs.filter(s => s.status === 'approved');
+
+            const content = `
+                <h2 style="margin-bottom: 20px;">📊 STATISTIKA</h2>
+                
+                <div class="stats-container">
+                    <div class="stat-card">
+                        <div class="stat-title">📚 Kurslar</div>
+                        <div class="stat-value">${user.courses ? user.courses.length : 0}</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-title">📤 Topshiriqlar</div>
+                        <div class="stat-value">${userSubs.length}</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-title">✅ Qabul qilingan</div>
+                        <div class="stat-value">${approvedSubs.length}</div>
+                    </div>
+                    
+                    <div class="stat-card">
+                        <div class="stat-title">⭐ Umumiy ball</div>
+                        <div class="stat-value">${user.total_score || 0}</div>
+                    </div>
+                </div>
+                
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">📈 Rivojlanish grafigi</h3>
+                
+                <div class="card">
+                    <div style="text-align: center; padding: 40px; color: var(--text-secondary);">
+                        <i class="fas fa-chart-line" style="font-size: 48px; margin-bottom: 20px;"></i>
+                        <h3>Grafik ko'rinishi</h3>
+                        <p style="margin-top: 10px;">Bu yerda foydalanuvchi faoliyati grafigi ko'rsatiladi</p>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('contentArea').innerHTML = content;
+        }
+
+        // Yordamchi funksiyalar
+        function updateActiveNav(activeFunction) {
+            const navButtons = document.querySelectorAll('.nav-btn');
+            navButtons.forEach(btn => {
+                btn.classList.remove('active');
+                if (btn.onclick && btn.onclick.toString().includes(activeFunction)) {
+                    btn.classList.add('active');
+                }
+            });
+        }
+
+        // Qo'shimcha modal yopish funksiyalari
+        function closeViewSubmissionModal() {
+            document.getElementById('viewSubmissionModal').style.display = 'none';
+        }
+    </script>
+</body>
+</html>
